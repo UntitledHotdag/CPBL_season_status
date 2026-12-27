@@ -6,6 +6,7 @@ Reads : tools/wall_cards.json   — one entry per card:
           name   output file stem (docs/img/wall/<name>.jpg)
           team   team full name, or null for the neutral "觀賽摘要" layout
           games  list of game numbers forming the sample season
+          season optional year of those games (default 2026)
           photo  stem in assets/wall-photos/ (or null = team-colour background)
           fx/fy  focal point 0–1, z zoom ≥1 (same model as the in-app photo editor)
         assets/wall-photos/*.jpg — the site owner's own stadium photos
@@ -35,6 +36,7 @@ JS = """async (c) => {
     const bm = await createImageBitmap(blob);
     ph = {blob, w:bm.width, h:bm.height, fx:c.fx, fy:c.fy, z:c.z};
   }
+  loadSeason(c.season || 2026);           // game numbers are only unique inside a season
   const list = c.games.map(n => BY_N.get(n)).sort((x, y) => x.d === y.d ? x.n - y.n : x.d.localeCompare(y.d));
   const m = shareModel(list, c.team || null, "");
   const big = await drawShare(m, ph);

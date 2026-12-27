@@ -10,8 +10,9 @@ Writes: docs/img/taiwan-series/hero-prediction.jpg  600×1067  1.賽事預言（
         <promo-dir>/ts-*.png                        1080×1920 full-size PNGs
           (prediction, answer, 3.賽事回顧, 3.最愛球員) for social posts
 
-Usage:  python3 tools/build.py && python3 tools/prerender_ts_hero.py [--promo-dir "Claude outputs/promo"]
+Usage:  python3 tools/build.py --ts-zone && python3 tools/prerender_ts_hero.py [--promo-dir "Claude outputs/promo"]
 Needs:  pip install playwright && playwright install chromium
+        The zone is closed, so the page needs --ts-zone; run a plain build.py afterwards.
         Run on a machine that can reach Google Fonts (Manrope / Noto Sans TC),
         otherwise the images fall back to system fonts.
 """

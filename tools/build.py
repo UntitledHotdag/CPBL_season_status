@@ -2,7 +2,9 @@
 """Build the deployable single-page site.
 
     src/app.html  (template, contains data placeholders and /*__GA_ID__*/)
-  + src/games.json (360 games, compact JSON)
+  + src/seasons.json (per-season settings: half split, opening day, key dates)
+  + src/games.json (2026: 360 games, compact JSON)
+  + src/games-2027.json (2027: fixtures and results; [] until the schedule is out)
   + src/postseason.json (completed postseason games, compact JSON)
   + src/taiwan-series.json (Taiwan Series card data)
   + src/taiwan-series-rosters.json (Taiwan Series roster data)
@@ -12,24 +14,49 @@
 Usage:
     python3 tools/build.py            # production build (GA ID baked in)
     python3 tools/build.py --no-ga    # build without GA (local experiments)
+    python3 tools/build.py --ts-zone  # include the closed 台灣大賽專區 (for prerender_ts_hero.py)
 
 Never edit docs/index.html by hand — edit src/app.html and rebuild.
 """
 import argparse
 import json
+import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 GA_ID = "G-3NFXSVM2JD"
+# 台灣大賽專區 (predictions, poll, recap cards). Closed after the 2026 series: the
+# markup, dialog and script between the TS_ZONE markers are left out of the page.
+TS_ZONE_OPEN = False
+TEAMS = {"中信兄弟", "樂天桃猿", "味全龍", "台鋼雄鷹", "統一7-ELEVEn獅", "富邦悍將"}
+
+
+def check_season(year, games):
+    """2027+ files may mix finished games with fixtures that have no score yet."""
+    seen = set()
+    for g in games:
+        where = f"games-{year}.json game {g.get('n')}"
+        assert isinstance(g.get("n"), int) and g["n"] not in seen, f"{where}: missing or duplicate number"
+        seen.add(g["n"])
+        assert re.fullmatch(rf"{year}-\d\d-\d\d", g.get("d", "")), f"{where}: bad date"
+        assert {g.get("a"), g.get("h")} <= TEAMS and g["a"] != g["h"], f"{where}: bad teams"
+        assert ("as" in g) == ("hs" in g), f"{where}: only one score"
+        if "as" in g:
+            assert isinstance(g["as"], int) and isinstance(g["hs"], int) and g.get("v"), f"{where}: finished game needs scores and venue"
 
 
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--no-ga", action="store_true", help="leave GA_ID empty")
+    ap.add_argument("--ts-zone", action="store_true", help="include the closed Taiwan Series zone")
     args = ap.parse_args()
 
     tpl = (ROOT / "src/app.html").read_text(encoding="utf-8")
     games = json.loads((ROOT / "src/games.json").read_text(encoding="utf-8"))
+    seasons = json.loads((ROOT / "src/seasons.json").read_text(encoding="utf-8"))
+    games_2027 = json.loads((ROOT / "src/games-2027.json").read_text(encoding="utf-8"))
+    check_season(2027, games_2027)
+    ts_open = TS_ZONE_OPEN or args.ts_zone
     postseason = json.loads((ROOT / "src/postseason.json").read_text(encoding="utf-8"))
     taiwan_series = json.loads((ROOT / "src/taiwan-series.json").read_text(encoding="utf-8"))
     taiwan_series_rosters = json.loads((ROOT / "src/taiwan-series-rosters.json").read_text(encoding="utf-8"))
@@ -78,7 +105,15 @@ def main():
     postseason_js = json.dumps(postseason, ensure_ascii=False, separators=(",", ":"))
     taiwan_series_js = json.dumps(taiwan_series, ensure_ascii=False, separators=(",", ":"))
     taiwan_series_rosters_js = json.dumps(taiwan_series_rosters, ensure_ascii=False, separators=(",", ":"))
+    if not ts_open:
+        n = tpl.count("TS_ZONE_BEGIN")
+        assert n and n == tpl.count("TS_ZONE_END"), "unbalanced TS_ZONE markers"
+        tpl = re.sub(r"<!--TS_ZONE_BEGIN-->.*?<!--TS_ZONE_END-->", "", tpl, flags=re.S)
+        tpl = re.sub(r"/\*TS_ZONE_BEGIN\*/.*?/\*TS_ZONE_END\*/", "", tpl, flags=re.S)
     page = tpl.replace("/*__GAMES_JSON__*/", games_js)
+    page = page.replace("/*__SEASONS_JSON__*/", json.dumps(seasons, ensure_ascii=False, separators=(",", ":")))
+    page = page.replace("/*__GAMES_2027_JSON__*/", json.dumps(games_2027, ensure_ascii=False, separators=(",", ":")))
+    page = page.replace("/*__TS_ZONE_OPEN__*/", "true" if ts_open else "false")
     page = page.replace("/*__POSTSEASON_JSON__*/", postseason_js)
     page = page.replace("/*__TAIWAN_SERIES_JSON__*/", taiwan_series_js)
     page = page.replace("/*__TAIWAN_SERIES_ROSTERS_JSON__*/", taiwan_series_rosters_js)
