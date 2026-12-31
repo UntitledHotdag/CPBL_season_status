@@ -3,6 +3,7 @@
 
     src/app.html  (template, contains data placeholders and /*__GA_ID__*/)
   + src/seasons.json (per-season settings: half split, opening day, key dates)
+  + src/members.js, src/members.css (optional accounts; see MEMBERS_LIVE below)
   + src/games.json (2026: 360 games, compact JSON)
   + src/games-2027.json (2027: fixtures and results; [] until the schedule is out)
   + src/postseason.json (completed postseason games, compact JSON)
@@ -28,6 +29,11 @@ GA_ID = "G-3NFXSVM2JD"
 # 台灣大賽專區 (predictions, poll, recap cards). Closed after the 2026 series: the
 # markup, dialog and script between the TS_ZONE markers are left out of the page.
 TS_ZONE_OPEN = False
+# Membership (MEMBER_SETUP.md). False = only staging and localhost show it.
+# Going live needs the operator's legal name for the privacy page, and
+# MEMBERS_ENABLED plus the login secrets on the production Worker.
+MEMBERS_LIVE = False
+MEMBER_OPERATOR = ""
 TEAMS = {"中信兄弟", "樂天桃猿", "味全龍", "台鋼雄鷹", "統一7-ELEVEn獅", "富邦悍將"}
 
 
@@ -110,6 +116,14 @@ def main():
         assert n and n == tpl.count("TS_ZONE_END"), "unbalanced TS_ZONE markers"
         tpl = re.sub(r"<!--TS_ZONE_BEGIN-->.*?<!--TS_ZONE_END-->", "", tpl, flags=re.S)
         tpl = re.sub(r"/\*TS_ZONE_BEGIN\*/.*?/\*TS_ZONE_END\*/", "", tpl, flags=re.S)
+    assert MEMBER_OPERATOR or not MEMBERS_LIVE, "fill in MEMBER_OPERATOR before switching MEMBERS_LIVE on"
+    terms = re.search(r'TERMS_VERSION = "([\d-]+)"', (ROOT / "worker/members.js").read_text(encoding="utf-8")).group(1)
+    members_js = (ROOT / "src/members.js").read_text(encoding="utf-8")
+    members_js = members_js.replace("/*__MEMBERS_LIVE__*/", "true" if MEMBERS_LIVE else "false")
+    members_js = members_js.replace('"/*__MEMBER_OPERATOR__*/"', json.dumps(MEMBER_OPERATOR, ensure_ascii=False))
+    members_js = members_js.replace("/*__TERMS_VERSION__*/", json.dumps(terms))
+    tpl = tpl.replace("/*__MEMBERS_JS__*/", members_js)
+    tpl = tpl.replace("/*__MEMBERS_CSS__*/", (ROOT / "src/members.css").read_text(encoding="utf-8"))
     page = tpl.replace("/*__GAMES_JSON__*/", games_js)
     page = page.replace("/*__SEASONS_JSON__*/", json.dumps(seasons, ensure_ascii=False, separators=(",", ":")))
     page = page.replace("/*__GAMES_2027_JSON__*/", json.dumps(games_2027, ensure_ascii=False, separators=(",", ":")))

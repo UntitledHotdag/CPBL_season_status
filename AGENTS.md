@@ -2,17 +2,17 @@
 
 > 給 AI 開發助手（Claude、Codex、Cursor 等）與新加入的開發者閱讀的專案說明。
 > 動手改任何東西之前，先讀完「0. 給 AI 的工作守則」與「6. 開發流程」。
-> 最後更新：2026-12-27 · 維護者：Johnson Lin（GitHub: UntitledHotdag）
+> 最後更新：2026-12-31 · 維護者：Johnson Lin（GitHub: UntitledHotdag）
 
 ---
 
 ## 0. 給 AI 的工作守則（必讀）
 
 1. **不要直接改 `docs/index.html`**。它是建置產物，會被覆蓋。要改網站就改 `src/app.html`，再執行 `python3 tools/build.py`。
-2. **一般網站功能維持純前端**；目前唯一核准的後端範圍是台灣大賽匿名預測 API（2026 已停止收件，資料保留）、D1 統計與受 Cloudflare Access 保護的管理架構。會員系統與 MCP 在規劃中：動工前要先更新本條、第 5 條與隱私權條款，並經維護者同意（見 §8）。
+2. **不登入就能完整使用全部功能，一般訪客不會呼叫後端**。核准的後端範圍只有：會員系統（`worker/members.js`，規格與設定見 `MEMBER_SETUP.md`）、台灣大賽匿名預測 API（已停止收件，資料保留）、受 Cloudflare Access 保護的管理架構。MCP 仍在規劃中，動工前要先經維護者同意並更新本條（見 §8）。
 3. **不得使用 CPBL 或各球團的官方 Logo、商標、官方照片**。一般介面的球隊徽章以「一個英文字母＋代表色」自製（見 §5.3）；台灣大賽下載預測圖改用球隊全名，不以 B／W 代替 Logo。
 4. **介面文字使用繁體中文（台灣用語）**；程式識別名稱、commit message 使用英文。
-5. **使用者的勾選紀錄、名字、照片只存在使用者自己的瀏覽器**；台灣大賽只會送出匿名比分／球員預測與雜湊後的裝置識別。GA 事件不得帶入名字、照片、球員選擇或搜尋字串內容。
+5. **照片永遠只存在使用者自己的瀏覽器**。勾選紀錄、名字、支持球隊只有在使用者登入會員並確認後才同步到雲端；不得新增其他個資欄位（生日、電話、地址、密碼）。GA 事件不得帶入會員編號、Email、名字、照片或搜尋字串內容。改動會員資料的收集範圍，必須同步更新 `src/members.js` 的隱私權說明與 `worker/members.js` 的 `TERMS_VERSION`。
 6. **只計「進場觀賽」**：轉播、直播不算，文案不得暗示可以登記電視觀賽。
 7. 改完務必驗證：手機寬度 390px 與桌機 1280px、淺色與深色模式、頁面不可出現水平捲軸、瀏覽器 console 無錯誤（見 §6.4）。
 8. 改動資料（`src/games.json`）只能透過 `tools/parse_cpbl_pdf.py` 重新產生，不要手改；若必須手動修正，要在 commit message 寫明原因與來源。
@@ -61,6 +61,7 @@ CPBL_season_status/
 ├── CLOUDFLARE_BACKEND.md  ← Worker／D1／Access 的設定與資料邊界
 ├── src/
 │   ├── app.html           ← 網站原始碼（唯一要手改的前端檔案；含 /*__GAMES_JSON__*/、/*__GA_ID__*/ 佔位符）
+│   ├── members.js / members.css ← 會員前端（登入頁、帳號頁、同步、隱私權說明）；建置時嵌入
 │   ├── seasons.json       ← 各年度設定：職棒年、上半季場次、開幕戰、重要日期、是否完賽
 │   ├── games.json         ← 2026 例行賽 360 場精簡資料（由 parse_cpbl_pdf.py 產生）
 │   ├── games-2027.json    ← 2027 例行賽；賽程公布前為 []，未開打的場次不寫 as／hs
@@ -148,6 +149,14 @@ CPBL_season_status/
 ### 5.1.3 台灣大賽專區（已結束）
 
 - `tools/build.py` 的 `TS_ZONE_OPEN = False`：`src/app.html` 中 `TS_ZONE_BEGIN`／`TS_ZONE_END` 之間的內容不會進到網頁，`#taiwan-series` 會導回首頁。台灣大賽賽果與場次照常可勾選。D1 的匿名預測資料保留、不刪除。
+
+### 5.1.4 會員（測試中）
+
+- 開關有兩個：前端 `tools/build.py` 的 `MEMBERS_LIVE`（`False` 時只有 staging／localhost 看得到）、後端 `wrangler.jsonc` 的 `MEMBERS_ENABLED`＋secret `MEMBER_SECRET`。上線步驟見 `MEMBER_SETUP.md`。
+- 登入：Google、LINE、Email 驗證碼，無密碼。登入方式是綁在會員編號上的鑰匙；**Email 相同也不自動合併帳號**，要登入後自己加綁；最後一種登入方式不能解除。
+- 同步：localStorage `cpbl-member` 記住雲端上次確認的內容（`ack`）。本機與 `ack` 的差異＝待送出的變更，所以離線勾選、兩台同時勾選都不會遺失。新裝置第一次登入，若本機有帳號沒有的場次，要使用者確認才合併（聯集），7 天內可復原。
+- 資料表在 `migrations/0004_members.sql`；刪除帳號會立即刪除五張表的資料。
+- 測試：`npm test`（`tests/members.test.mjs`）。改登入或同步流程時必須先加測試。
 
 ### 5.2 統計定義
 

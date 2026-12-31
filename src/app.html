@@ -1061,6 +1061,7 @@
     *{transition:none!important}
     .champion-confetti i{top:var(--rest);opacity:.72;animation:none;transform:rotate(var(--rot))}
   }
+/*__MEMBERS_CSS__*/
 </style>
 
 <script>if(location.pathname.replace(/\/+$/,"")==="/admin")document.documentElement.classList.add("admin-mode")</script>
@@ -1078,6 +1079,7 @@
       <a href="#pick" data-nav="season">我的球季</a>
       <!--TS_ZONE_BEGIN--><a href="#taiwan-series" data-nav="taiwan-series">台灣大賽</a><!--TS_ZONE_END-->
       <a href="#community" data-nav="community">社群</a>
+      <a href="#account" data-nav="account" data-members-only hidden>會員</a>
     </nav>
     <div class="right" style="width:auto;margin-left:auto">
       <button class="icon-btn" id="theme-btn" aria-label="切換深淺色">
@@ -1173,7 +1175,7 @@
       <ul class="notes">
         <li><span><b>一年一份紀錄</b>：2026、2027 分開勾選，各有自己的戰績、照片與回顧圖。</span></li>
         <li><span><b>只算進場</b>：轉播、直播看的比賽不列入統計。</span></li>
-        <li><span><b>紀錄只存在你的手機</b>：不會上傳；換手機或清除瀏覽器資料就會消失。</span></li>
+        <li><span data-members-copy="<b>紀錄預設只存在你的手機</b>：登入會員後才會存進帳號，換手機也不會不見；照片永遠不會上傳。"><b>紀錄只存在你的手機</b>：不會上傳；換手機或清除瀏覽器資料就會消失。</span></li>
       </ul>
       <div class="legal">
         <div class="legal-item">
@@ -1182,7 +1184,7 @@
         </div>
         <div class="legal-item">
           <div class="legal-k">免責聲明</div>
-          <p>本站為球迷自製的非官方網站，與中華職棒大聯盟及各球團無任何隸屬、授權或贊助關係。球隊名稱僅供辨識，標誌以英文字母與代表色自行設計，未使用任何官方商標或 Logo。統計結果僅供娛樂參考。首頁範例照片為站長於球場自行拍攝。你的勾選紀錄、名字與照片只存在你的裝置，本站不會蒐集或保存；2026 台灣大賽的球迷預測活動已結束並停止收件，當時送出的匿名預測（不含名字與照片）僅保留作統計。社群功能目前尚未開放，不會接收或保存 Threads 貼文網址。本站使用 Google Analytics 以 Cookie 蒐集匿名的瀏覽與操作統計（例如頁面瀏覽、按鈕點擊），用來改善網站，不含可識別個人的資料。</p>
+          <p>本站為球迷自製的非官方網站，與中華職棒大聯盟及各球團無任何隸屬、授權或贊助關係。球隊名稱僅供辨識，標誌以英文字母與代表色自行設計，未使用任何官方商標或 Logo。統計結果僅供娛樂參考。首頁範例照片為站長於球場自行拍攝。<span data-members-copy="照片只存在你的裝置，本站不會蒐集或保存；勾選紀錄、名字與支持球隊只有在你登入會員後才會同步保存，詳見<a href='#privacy' style='text-decoration:underline'>會員條款與隱私權說明</a>；">你的勾選紀錄、名字與照片只存在你的裝置，本站不會蒐集或保存；</span>2026 台灣大賽的球迷預測活動已結束並停止收件，當時送出的匿名預測（不含名字與照片）僅保留作統計。社群功能目前尚未開放，不會接收或保存 Threads 貼文網址。本站使用 Google Analytics 以 Cookie 蒐集匿名的瀏覽與操作統計（例如頁面瀏覽、按鈕點擊），用來改善網站，不含可識別個人的資料。</p>
         </div>
       </div>
       <div class="hero-ctas" id="end-ctas" style="margin-top:0"></div>
@@ -1462,9 +1464,13 @@
     </div>
     <p class="page-foot">
       <span id="pick-source"></span> · 只計進場觀賽<br>
-      球迷自製非官方網站，與 CPBL 及各球團無關 · 紀錄與照片只存在這台裝置 · 使用 Google Analytics 匿名統計
+      球迷自製非官方網站，與 CPBL 及各球團無關 · <span data-members-copy="照片只存在這台裝置，紀錄登入後才會同步">紀錄與照片只存在這台裝置</span> · 使用 Google Analytics 匿名統計
     </p>
   </section>
+
+  <!-- ==================== Membership (rendered by src/members.js) ==================== -->
+  <section id="view-account" class="view" hidden></section>
+  <section id="view-privacy" class="view" hidden></section>
 
   <!-- ==================== Result (poster layout) ==================== -->
   <section id="view-result" class="view" hidden>
@@ -1509,6 +1515,7 @@
         </div>
       </article>
     </div>
+    <div class="mb-nudge" id="member-nudge" hidden></div>
     <div class="footer-bar">
       <div class="picked-stats"><span><b id="r-total">0</b>場進場</span></div>
       <button class="cta" id="go-pick">← 回到選擇賽事</button>
@@ -1790,6 +1797,7 @@ const K_PICKS = "cpbl2026-picks", K_TEAM = "cpbl2026-team", K_THEME = "cpbl2026-
 const store = {
   get(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } },
   set(k, v){ try{ localStorage.setItem(k, v); }catch(e){} },
+  del(k){ try{ localStorage.removeItem(k); }catch(e){} },
 };
 // Picks of every season live in one list of season-wide game ids, e.g.
 // "2026-A-001": year, CPBL kind code (A 例行賽 / E 季後挑戰賽 / C 台灣大賽), number.
@@ -1829,6 +1837,7 @@ function savePicks(){
   store.set(K_PICKS_ALL, JSON.stringify(all.map(p => pickId(p.year, p.key))));
   // Keep the pre-2027 key current too, so rolling the site back loses nothing.
   if (season === 2026) store.set(K_PICKS, JSON.stringify(keys));
+  MEMBERS.touch();
 }
 // The season picked by hand is remembered until the default season moves on.
 const K_SEASON = "cpbl-season";
@@ -2613,14 +2622,14 @@ function renderResult(){
   body.innerHTML = html + gamesHtml;
 }
 document.getElementById("view-select").addEventListener("change", e => {
-  store.set(K_TEAM, e.target.value);
+  store.set(K_TEAM, e.target.value); MEMBERS.touch();
   const v = currentView();
   track("team_view_change", {view: viewTrackName(v)});
   renderResult();
 });
 const nameEl = document.getElementById("fan-name");
 nameEl.value = store.get(K_NAME) || "";
-nameEl.addEventListener("input", () => store.set(K_NAME, nameEl.value));
+nameEl.addEventListener("input", () => { store.set(K_NAME, nameEl.value); MEMBERS.touch(); });
 
 // ================================================================
 // SEASON SWITCH — 2026 / 2027 keep separate picks, photo and recap
@@ -4696,6 +4705,8 @@ document.getElementById("view-admin").addEventListener("click",e=>{
 });
 document.getElementById("admin-refresh").addEventListener("click",()=>loadAdmin(adminActiveStatus));
 
+/*__MEMBERS_JS__*/
+
 // ================================================================
 // Router — #intro → #pick ⇄ #result (browser back works)
 // ================================================================
@@ -4703,15 +4714,16 @@ document.getElementById("admin-refresh").addEventListener("click",()=>loadAdmin(
 // TS_ZONE_OPEN = False in tools/build.py everything between the TS_ZONE markers
 // is left out of the page. Finished Taiwan Series games stay pickable either way.
 const TS_ZONE_OPEN = /*__TS_ZONE_OPEN__*/;
-const PAGE_NAME = {intro:"首頁", pick:"選擇賽事", result:"我的戰績", "taiwan-series":"台灣大賽", community:"社群即將上線", admin:"社群管理"};
+const PAGE_NAME = {intro:"首頁", pick:"選擇賽事", result:"我的戰績", "taiwan-series":"台灣大賽", community:"社群即將上線", account:"會員", privacy:"會員條款與隱私權", admin:"社群管理"};
 function go(v){ if (location.hash !== "#" + v) location.hash = v; else render(v); }
 function render(v){
   if(IS_ADMIN_PATH)v="admin";
   if (v === "taiwan-series" && !TS_ZONE_OPEN){ v = "intro"; history.replaceState(null, "", "#intro"); }
-  if (!PAGE_NAME[v]) v = "intro";
+  if (!PAGE_NAME[v] || (!MEMBERS.on && (v === "account" || v === "privacy"))) v = "intro";
+  if (v !== "account") MEMBERS.leave();
   if (v === "result" && picks.size === 0) v = "pick";
-  ["intro", "pick", "result", "taiwan-series", "community", "admin"].forEach(k => { const el = document.getElementById("view-" + k); if (el) el.hidden = k !== v; });
-  const navView = v === "pick" || v === "result" ? "season" : v;
+  ["intro", "pick", "result", "taiwan-series", "community", "account", "privacy", "admin"].forEach(k => { const el = document.getElementById("view-" + k); if (el) el.hidden = k !== v; });
+  const navView = v === "pick" || v === "result" ? "season" : v === "privacy" ? "account" : v;
   document.querySelectorAll("[data-nav]").forEach(a => {
     if (a.dataset.nav === navView) a.setAttribute("aria-current", "page");
     else a.removeAttribute("aria-current");
@@ -4720,7 +4732,9 @@ function render(v){
   if(v!=="admin")trackView(v, PAGE_NAME[v]);
   if (v === "intro") renderIntro();
   else if (v === "pick") renderPick();
-  else if (v === "result") renderResult();
+  else if (v === "result"){ renderResult(); MEMBERS.paintNudge(); }
+  else if (v === "account") MEMBERS.open();
+  else if (v === "privacy") MEMBERS.renderPrivacy();
   /*TS_ZONE_BEGIN*/
   else if (v === "taiwan-series"){ tsLoadPoll();tsLoadSeriesPoll();initTurnstile("prediction");initTurnstile("series");tsQueueLive("prediction",0);tsQueueLive("series",0); }
   /*TS_ZONE_END*/
@@ -4729,6 +4743,7 @@ function render(v){
   window.scrollTo({top:0});
 }
 addEventListener("hashchange", () => render(IS_ADMIN_PATH?"admin":location.hash.slice(1)));
+if(!IS_ADMIN_PATH)MEMBERS.init();
 render(IS_ADMIN_PATH?"admin":location.hash.slice(1) || "intro");
 loadSeasonPhoto();
 </script>

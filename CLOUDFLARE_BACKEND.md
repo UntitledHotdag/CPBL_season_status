@@ -2,7 +2,7 @@
 
 Current product flows and card design are documented in [SYSTEM_DESIGN.md](SYSTEM_DESIGN.md). This file covers configuration, not proof that either Cloudflare environment is healthy; confirm deployment, D1 binding and API responses in the target environment.
 
-The site remains static for normal page requests. Only `/api/*` and the protected `/admin*` paths run through the Worker. D1 stores anonymous Taiwan Series game and final-score predictions. Community storage remains disabled; user names and photos are never uploaded.
+The site remains static for normal page requests. Only `/api/*` and the protected `/admin*` paths run through the Worker. D1 stores anonymous Taiwan Series game and final-score predictions. Community storage remains disabled; photos are never uploaded. Optional accounts (picks, name, team, login e-mail) are described in [MEMBER_SETUP.md](MEMBER_SETUP.md).
 
 ## Local development
 
@@ -97,7 +97,7 @@ Only approve public Threads posts that visibly use this site's fan-made card for
 - Stored game-prediction fields: game, predicted score, predicted winner and selected player names, anonymous browser ID hash, timestamps.
 - Stored series-prediction fields: final wins for both teams, anonymous browser ID hash, timestamps.
 - The community tables and moderation code remain present but all public, submission, and admin APIs return `503 community_coming_soon` while the feature is paused.
-- Never store the fan's display name, uploaded photo, raw anonymous browser ID, or IP address.
+- Never store an uploaded photo, raw anonymous browser ID, or IP address. A display name is stored only for signed-in members.
 - Per-game and whole-series card names, photos and crop values remain in the browser's localStorage / IndexedDB. The Worker accepts only the anonymous prediction fields; download timestamps appear on the local PNG, not in the public poll.
 - GA events may record only the team letter and game number; never send player names or Threads URLs to GA.
 

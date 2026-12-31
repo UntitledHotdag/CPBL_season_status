@@ -17,3 +17,9 @@ ADMIN_TEST_EMAIL=admin@example.com
 ACCESS_TEAM_DOMAIN=https://your-team.cloudflareaccess.com
 ACCESS_AUD=replace-with-access-application-audience-tag
 
+
+# Membership (MEMBER_SETUP.md). EMAIL_TEST_MODE shows the login code instead of
+# sending mail; it works only with ENVIRONMENT=development.
+MEMBERS_ENABLED=true
+MEMBER_SECRET=replace-with-at-least-32-random-characters
+EMAIL_TEST_MODE=true

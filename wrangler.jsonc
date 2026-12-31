@@ -17,8 +17,15 @@
       "migrations_dir": "migrations"
     }
   ],
+  // Uncomment after onboarding the domain to Cloudflare Email Sending
+  // (MEMBER_SETUP.md step 4); add the same line under env.production.
+  // "send_email": [{ "name": "EMAIL" }],
   "vars": {
     "ENVIRONMENT": "staging",
+    // Accounts also need the MEMBER_SECRET secret and at least one login method.
+    "MEMBERS_ENABLED": "true",
+    "EMAIL_FROM": "login@mybaseballgame.com",
+    "EMAIL_DAILY_LIMIT": "50",
     "POLL_MIN_SAMPLE": "1"
   },
   "env": {
@@ -34,6 +41,9 @@
       ],
       "vars": {
         "ENVIRONMENT": "production",
+        "MEMBERS_ENABLED": "false",
+        "EMAIL_FROM": "login@mybaseballgame.com",
+        "EMAIL_DAILY_LIMIT": "200",
         "POLL_MIN_SAMPLE": "1"
       }
     }

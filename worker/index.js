@@ -1,5 +1,6 @@
 import taiwanSeriesGames from "../src/taiwan-series.json" with { type: "json" };
 import taiwanSeriesRosters from "../src/taiwan-series-rosters.json" with { type: "json" };
+import { handleMembers, isMemberPath } from "./members.js";
 
 const JSON_HEADERS = {
   "content-type": "application/json; charset=utf-8",
@@ -218,7 +219,7 @@ export function sanitizeThreadsEmbed(value) {
 
 async function readJson(request) {
   const length = Number(request.headers.get("content-length") || 0);
-  if (length > 20000) throw new Error("payload_too_large");
+  if (length > 50000) throw new Error("payload_too_large");
   return request.json();
 }
 
@@ -488,6 +489,7 @@ async function handleAdminApi(request, env) {
 async function handleApi(request, env) {
   const url = new URL(request.url);
   if (request.method === "OPTIONS") return new Response(null, { status: 204 });
+  if (isMemberPath(url.pathname)) return handleMembers(request, env, { json, apiError, readJson, verifyTurnstile });
   if (request.method === "GET" && url.pathname === "/api/config") {
     return json({
       ok: true,
