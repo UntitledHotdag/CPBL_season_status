@@ -442,7 +442,15 @@ export async function handleMembers(request, env, tools) {
     return tools.json({ ok: true, providers: providers(env), turnstileSiteKey: env.TURNSTILE_SITE_KEY || "", termsVersion: TERMS_VERSION });
   }
   const oauth = path.match(/^\/api\/auth\/(google|line)\/(start|callback)$/);
-  if (method === "GET" && oauth) return oauth[2] === "start" ? oauthStart(request, env, oauth[1]) : oauthCallback(request, env, oauth[1]);
+  if (method === "GET" && oauth) {
+    // These are full-page visits: a fault must land on the login page, not on raw JSON.
+    try {
+      return await (oauth[2] === "start" ? oauthStart : oauthCallback)(request, env, oauth[1]);
+    } catch (error) {
+      console.error("Login page failed", oauth[1], oauth[2], error);
+      return backToSite(request, "server_error");
+    }
+  }
 
   try {
     if (path.startsWith("/api/auth/") && method === "POST") {

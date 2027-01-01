@@ -177,6 +177,15 @@ test("forged or replayed login callbacks are refused", async () => {
   } finally { console.error = realError; }
 });
 
+test("a server fault during login returns to the site with a message", async () => {
+  const env = makeEnv(), realError = console.error; console.error = () => {};
+  env.DB.raw.exec("DROP TABLE member_identities");
+  try {
+    const r = await oauthLogin(browser(env), "line", { sub: "U1" });
+    assert.equal(r.status, 302); assert.equal(result(r), "server_error");
+  } finally { console.error = realError; }
+});
+
 test("same e-mail does not merge accounts; linking is explicit and exclusive", async () => {
   const env = makeEnv(), a = browser(env, "1.0.0.1"), b = browser(env, "1.0.0.2");
   await emailLogin(a, "same@x.tw");

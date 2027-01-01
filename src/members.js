@@ -22,7 +22,7 @@ const MEMBERS = (() => {
     too_many_codes:"索取驗證碼的次數太多，請 1 小時後再試，或改用其他方式登入。", mail_quota_reached:"今天的寄信量已滿，請改用其他方式登入，或明天再試。",
     mail_failed:"驗證碼寄不出去，請確認 Email，或改用其他方式登入。", code_wrong:"驗證碼不正確，請再看一次信件。", code_expired:"驗證碼已失效，請重新索取。",
     last_login_method:"這是你唯一的登入方式，不能解除。請先加綁另一種。", email_needed:"要先綁定 Google 或 Email，才有信箱可以收到消息。",
-    too_many_picks:"勾選場次超過上限，沒有同步。", members_disabled:"會員功能目前沒有開放。", offline:"連不上網路，請稍後再試。",
+    too_many_picks:"勾選場次超過上限，沒有同步。", members_disabled:"會員功能目前沒有開放。", server_error:"網站這邊出了問題，登入沒有完成。請稍後再試；你裝置上的紀錄不受影響。", offline:"連不上網路，請稍後再試。",
   };
   const explain = code => ERR[code] || "出了一點問題，請稍後再試。";
   const UA = navigator.userAgent, inLine = /\bLine\//i.test(UA), inApp = inLine || /FBAN|FBAV|Instagram|Barcelona|Threads|; wv\)/i.test(UA);
