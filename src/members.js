@@ -5,6 +5,8 @@
 // Sync model: `cpbl-member` remembers what the cloud last confirmed (ack).
 // Local minus ack = what to send, so edits made offline are never lost, and
 // another device's changes merge in as adds/removes of single games.
+// Game logs (src/logbook.js) sync per game: the newer change wins, and
+// state.logs remembers which version of each the cloud has.
 // ================================================================
 const MEMBERS_LIVE = /*__MEMBERS_LIVE__*/;        // tools/build.py: on for the public site
 const MEMBER_OPERATOR = "/*__MEMBER_OPERATOR__*/"; // legal name of whoever runs the site
@@ -22,7 +24,7 @@ const MEMBERS = (() => {
     too_many_codes:"索取驗證碼的次數太多，請 1 小時後再試，或改用其他方式登入。", mail_quota_reached:"今天的寄信量已滿，請改用其他方式登入，或明天再試。",
     mail_failed:"驗證碼寄不出去，請確認 Email，或改用其他方式登入。", code_wrong:"驗證碼不正確，請再看一次信件。", code_expired:"驗證碼已失效，請重新索取。",
     last_login_method:"這是你唯一的登入方式，不能解除。請先加綁另一種。", email_needed:"要先綁定 Google 或 Email，才有信箱可以收到消息。",
-    too_many_picks:"勾選場次超過上限，沒有同步。", members_disabled:"會員功能目前沒有開放。", server_error:"網站這邊出了問題，登入沒有完成。請稍後再試；你裝置上的紀錄不受影響。", offline:"連不上網路，請稍後再試。",
+    too_many_picks:"勾選場次超過上限，沒有同步。", members_disabled:"會員功能目前沒有開放。", server_error:"網站這邊出了問題，登入沒有完成。請稍後再試；你裝置上的紀錄不受影響。", offline:"連不上網路，請稍後再試。", copy_failed:"瀏覽器不允許自動複製，請長按網址自己複製。",
   };
   const explain = code => ERR[code] || "出了一點問題，請稍後再試。";
   const UA = navigator.userAgent, inLine = /\bLine\//i.test(UA), inApp = inLine || /FBAN|FBAV|Instagram|Barcelona|Threads|; wv\)/i.test(UA);
@@ -74,7 +76,7 @@ const MEMBERS = (() => {
   }
 
   // Brings the cloud copy in on top of unsent local edits.
-  function takeCloud(state, cloud, profile){
+  function takeCloud(state, cloud, profile, logs){
     const now = localIds(), mine = localProfile();
     const add = minus(now, state.ack), remove = minus(state.ack, now);
     writeLocal(minus(union(cloud, add), remove));
@@ -84,16 +86,31 @@ const MEMBERS = (() => {
       if (remote === null) state[k] = null;                     // never set in the cloud: ours goes up
       else { if (mine[k] === state[k] || state[k] === undefined) writeProfile({[k]: remote}); state[k] = remote; }
     }
+    if (logs){ state.logs = state.logs || {}; LOGBOOK.sync.take(logs, state.logs); }
     save(state);
-    return Boolean(minus(localIds(), state.ack).length || minus(state.ack, localIds()).length) || profileDirty(state);
+    return Boolean(minus(localIds(), state.ack).length || minus(state.ack, localIds()).length) || profileDirty(state) || logsPending(state).length > 0;
+  }
+  const logsPending = state => LOGBOOK.on ? LOGBOOK.sync.pending(state.logs || {}) : [];
+  async function pushLogs(keepalive){
+    for (let n = 0; n < 60; n++){
+      const state = load(); if (!state || !state.on) return;
+      const rows = logsPending(state).slice(0, 20); if (!rows.length) return;
+      const r = await api("POST", "/api/me/logs", {logs:rows}, keepalive), s = load();
+      if (!s || s.id !== state.id || !s.on) return;
+      s.logs = s.logs || {};
+      // an entry the cloud refused (too old) comes back in r.logs as the newer one
+      rows.forEach(x => { const saved = r.saved.find(y => y.id === x.id); if (saved) LOGBOOK.sync.settle(x.id, x.u, saved.u); s.logs[x.id] = Math.max(s.logs[x.id] || 0, saved ? saved.u : x.u); });
+      LOGBOOK.sync.take(r.logs, s.logs); save(s);
+      if (me) me.logs = [...(me.logs || []).filter(x => !rows.some(y => y.id === x.id)), ...rows.filter(x => x.log)];
+    }
   }
   const profileDirty = state => { const p = localProfile(); return p.name !== (state.name ?? "") || p.team !== (state.team ?? "NONE"); };
 
   async function push(keepalive = false){
     const state = load();
     if (!state || !state.on || sending) return;
-    const sent = localIds(), add = minus(sent, state.ack), remove = minus(state.ack, sent), dirty = profileDirty(state);
-    if (!add.length && !remove.length && !dirty) return setStatus("ok");
+    const sent = localIds(), add = minus(sent, state.ack), remove = minus(state.ack, sent), dirty = profileDirty(state), logs = logsPending(state).length;
+    if (!add.length && !remove.length && !dirty && !logs) return setStatus("ok");
     sending = true; setStatus("saving");
     try{
       if (dirty){
@@ -111,9 +128,10 @@ const MEMBERS = (() => {
           if (me) me.picks = r.picks;
         }
       }
+      if (logs) await pushLogs(keepalive);
       sending = false; status = ""; setStatus("ok");
       const s = load();
-      if (s && s.on && (minus(localIds(), s.ack).length || minus(s.ack, localIds()).length || profileDirty(s))) touch();
+      if (s && s.on && (logsPending(s).length || minus(localIds(), s.ack).length || minus(s.ack, localIds()).length || profileDirty(s))) touch();
     }catch(e){
       sending = false;
       if (e.status === 401) signedOut("登入已過期，請重新登入。這台裝置上的紀錄都還在。");
@@ -121,12 +139,12 @@ const MEMBERS = (() => {
     }
   }
   // Called after every local change; one request per burst of taps.
-  function touch(){
+  function touch(wait = 1200){
     if (!MEMBERS_ON) return;
     const s = load();
     if (!s) return paintNudge();
     if (!s.on) return;
-    clearTimeout(sendTimer); sendTimer = setTimeout(() => push(), 1200);
+    clearTimeout(sendTimer); sendTimer = setTimeout(() => push(), wait);
     if (status !== "waiting") status = "saving";
   }
 
@@ -144,23 +162,23 @@ const MEMBERS = (() => {
     if (!state || state.id !== data.member.id){
       state = {id:data.member.id, on:false, ack:[]};
       // Nothing on this device that the account lacks → just start syncing.
-      if (!minus(localIds(), data.picks).length) turnOn(state, data);
+      if (!minus(localIds(), data.picks).length && !LOGBOOK.sync.onlyHere(data.logs)) turnOn(state, data);
       save(state);
     }
-    else if (state.on && takeCloud(state, data.picks, data.member)) touch();
+    else if (state.on && takeCloud(state, data.picks, data.member, data.logs)) touch();
     status = load()?.on && status === "waiting" ? "ok" : status;
     paintNudge(); if (visible()) paint();
   }
   function turnOn(state, data){
     state.on = true; state.ack = localIds().filter(id => data.picks.includes(id));
-    if (takeCloud(state, data.picks, data.member)) touch();
+    if (takeCloud(state, data.picks, data.member, data.logs)) touch();
   }
   async function merge(){
     const mine = localIds(), before = me.picks;
     const data = await api("POST", "/api/me/picks/merge", {picks:mine});
     me = data;
     const state = {id:data.member.id, on:true, ack:mine, fromCloud:minus(before, mine)};
-    if (takeCloud(state, data.picks, data.member)) await push();
+    if (takeCloud(state, data.picks, data.member, data.logs)) await push();
     track("member_merge", {local:mine.length, cloud:before.length});
     message = {text: before.length ? `合併完成，現在帳號裡有 ${data.picks.length} 場。` : `已存進帳號，共 ${data.picks.length} 場。之後的勾選會自動同步。`};
   }
@@ -172,7 +190,7 @@ const MEMBERS = (() => {
       writeLocal(minus(localIds(), state.fromCloud));
       save({id:state.id, on:false, ack:[]});
       message = {text:"已復原。帳號和這台裝置都回到合併前的紀錄，這台先暫停同步。"};
-    } else { if (state && state.on) takeCloud(state, data.picks, data.member); message = {text:"已復原帳號裡的紀錄。"}; }
+    } else { if (state && state.on) takeCloud(state, data.picks, data.member, data.logs); message = {text:"已復原帳號裡的紀錄。"}; }
   }
 
   // ---- screens -----------------------------------------------------------
@@ -192,7 +210,7 @@ const MEMBERS = (() => {
           ${p.google ? google : ""}
           ${p.email ? `${p.line || p.google ? `<div class="mb-or">或</div>` : ""}${emailHtml("登入")}` : ""}
           ${!p.google && !p.line && !p.email ? `<div class="mb-msg" style="margin:0">目前沒有可用的登入方式，請稍後再來。</div>` : ""}`}
-        <p class="mb-small">登入即表示你同意<a href="#privacy">會員條款與隱私權說明</a>。我們只保存登入識別碼、你授權提供的 Email、勾選紀錄、名字與支持球隊；照片不會上傳。</p>
+        <p class="mb-small">登入即表示你同意<a href="#privacy">會員條款與隱私權說明</a>。我們只保存登入識別碼、你授權提供的 Email、勾選紀錄、看球明細、名字與支持球隊；照片不會上傳。</p>
       </div>`;
   }
   function emailHtml(verb){
@@ -216,7 +234,7 @@ const MEMBERS = (() => {
     const ask = !(state && state.on) ? `<section class="mb-card ask" aria-label="合併紀錄">
         <h2>${me.picks.length ? "要把這台裝置的紀錄合併進帳號嗎？" : "把這台裝置的紀錄存進帳號？"}</h2>
         <div class="mb-sum"><span><b>${mine.length}</b>場在這台</span>${me.picks.length ? `<span><b>${me.picks.length}</b>場在帳號</span><span><b>${total}</b>場合併後</span>` : ""}</div>
-        <p class="mb-small" style="margin-bottom:14px">${me.picks.length ? "重複的場次只算一次，兩邊的紀錄都不會被刪除，7 天內可以復原。" : "存進去之後，之後的勾選會自動同步。"}還沒${me.picks.length ? "合併" : "存"}之前，這台的勾選不會同步。</p>
+        <p class="mb-small" style="margin-bottom:14px">${me.picks.length ? "重複的場次只算一次，兩邊的紀錄都不會被刪除，7 天內可以復原。看球明細會一起合併，同一場兩邊都有記時，留比較新的。" : "存進去之後，之後的勾選和看球明細會自動同步。"}還沒${me.picks.length ? "合併" : "存"}之前，這台的勾選不會同步。</p>
         <div class="mb-acts"><button class="mb-btn main small" data-act="merge">${me.picks.length ? `合併成 ${total} 場` : `存進帳號`}</button></div>
       </section>` : "";
     const counts = seasonCounts(state && state.on ? mine : me.picks);
@@ -226,6 +244,7 @@ const MEMBERS = (() => {
       <section class="mb-card"><h2>${state && state.on ? "進場紀錄" : "帳號裡的紀錄"}</h2>
         <div class="mb-sum">${counts.length ? counts.map(([y, n]) => `<span><b>${n}</b>場 ${y}</span>`).join("") : `<span>${state && state.on ? "還沒有勾選任何比賽" : "目前是空的"}</span>`}</div>
         ${state && state.on ? `<p class="mb-small" role="status">${SYNC[status] || SYNC.ok}</p>` : ""}
+        ${LOGBOOK.on && (me.logs || []).length ? `<p class="mb-small" style="margin-top:4px">看球明細 ${me.logs.length} 場 · <a href="#log">去看明細</a></p>` : ""}
         ${me.merge && state && state.on ? `<div class="mb-row" style="margin-top:12px;border-top:1px solid var(--rule)"><div>合併時加入了 ${me.merge.added} 場<small>${md(me.merge.undoUntil.slice(0, 10))} 前可以復原</small></div><button class="mb-btn small" data-act="undo">復原合併</button></div>` : ""}
       </section>
       <section class="mb-card"><h2>個人資料</h2>
@@ -238,6 +257,7 @@ const MEMBERS = (() => {
         <div class="mb-acts">${addable.filter(k => k !== "email" && !(k === "google" && inApp)).map(k => `<a class="mb-btn small" href="/api/auth/${k}/start?link=1">加綁 ${METHOD[k]}</a>`).join("")}</div>
         ${addable.includes("email") ? `<div style="margin-top:16px">${emailHtml("加綁 Email")}</div>` : ""}
       </section>
+      ${config && config.assistants ? assistantHtml() : ""}
       <section class="mb-card"><h2>接收消息</h2>
         <label class="mb-check"><input type="checkbox" id="mb-news"${m.news ? " checked" : ""}${hasMail ? "" : " disabled"}><span>用 Email 通知我開季、季末回顧圖等消息，一年不超過 6 封。<span class="mb-small" style="display:block">${hasMail ? "隨時可以在這裡關掉。" : "要先綁定有提供 Email 的登入方式。"}</span></span></label>
       </section>
@@ -248,6 +268,15 @@ const MEMBERS = (() => {
           : `<button class="mb-small" data-act="delete" style="min-height:44px;text-decoration:underline;text-underline-offset:3px">刪除帳號</button>`}</div>
       </section>
       <p class="mb-small" style="margin-top:22px"><a href="#privacy">會員條款與隱私權說明</a></p>`;
+  }
+  // The member's own ChatGPT / Claude, connected through worker/agents.js.
+  function assistantHtml(){
+    const day = iso => esc(taipeiDate(Date.parse(iso)).replace(/-/g, "/")), list = me.assistants || [], url = `${location.origin}/mcp`;
+    return `<section class="mb-card" id="assistants"><h2>AI 助理</h2>
+      <p class="mb-small">連接後，可以直接跟 ChatGPT 或 Claude 說「我今天在洲際坐一壘側，喝了兩杯啤酒」，它會幫你勾選比賽、記看球明細。它看得到也改得到你的進場紀錄和明細，但看不到 Email，也不能刪除帳號。</p>
+      ${list.map(a => `<div class="mb-row"><div>${esc(a.name)}<small>${day(a.createdAt)} 連接${a.lastUsedAt ? `，最後使用 ${day(a.lastUsedAt)}` : ""}</small></div><button class="mb-btn small" data-act="disconnect" data-id="${esc(a.id)}">中斷連接</button></div>`).join("")}
+      <div class="mb-copy"><label for="mb-mcp">在 ChatGPT 或 Claude 新增自訂連接器時，貼上這個網址</label><div><input id="mb-mcp" type="text" readonly value="${esc(url)}"><button class="mb-btn small" data-act="copy-mcp">複製</button></div></div>
+    </section>`;
   }
   function paint(){
     if (!visible()) return;
@@ -298,8 +327,8 @@ const MEMBERS = (() => {
     await push();
     await api("POST", "/api/auth/logout", {everywhere});
     save(null); me = null; status = "ok";
-    if (clear){ writeLocal([]); writeProfile({name:"", team:"NONE"}); }
-    message = {text: clear ? "已登出，這台裝置的勾選、名字與支持球隊也清除了；照片請到戰績頁移除。" : "已登出。這台裝置的紀錄還留著。"};
+    if (clear){ writeLocal([]); LOGBOOK.sync.clear(); writeProfile({name:"", team:"NONE"}); }
+    message = {text: clear ? "已登出，這台裝置的勾選、看球明細、名字與支持球隊也清除了；照片請到戰績頁移除。" : "已登出。這台裝置的紀錄還留著。"};
     paintNudge();
   }
   const ACT = {
@@ -310,6 +339,11 @@ const MEMBERS = (() => {
     async "delete-yes"(){
       await api("DELETE", "/api/me", {confirm:me.member.id});
       save(null); me = null; askDelete = false; track("member_delete"); message = {text:"帳號已刪除。這台裝置的紀錄還留著，網站照常可以用。"}; paintNudge();
+    },
+    async disconnect(b){ await api("DELETE", `/api/me/assistants/${b.dataset.id}`, {}); me.assistants = me.assistants.filter(a => a.id !== b.dataset.id); message = {text:"已中斷連接，它不能再讀寫你的紀錄。"}; },
+    async "copy-mcp"(){
+      const input = document.getElementById("mb-mcp");
+      try{ await navigator.clipboard.writeText(input.value); message = {text:"已複製連接器網址。"}; }catch(e){ input.focus(); input.select(); throw {code:"copy_failed"}; }
     },
     async "email-back"(){ codeFor = ""; },
   };
@@ -364,19 +398,21 @@ const MEMBERS = (() => {
     privacyEl.innerHTML = `<div class="mb mb-legal">
       ${MEMBER_OPERATOR ? "" : `<div class="mb-msg" data-tone="bad" role="note">這是測試用草稿，營運者名稱還沒填，也還沒經過律師審閱。</div>`}
       <h1>會員條款與隱私權說明</h1>
-      <p class="lede">會員是選填的。沒有登入時，你的勾選紀錄、名字、支持球隊和照片都只存在你的裝置。</p>
-      <h2>誰在營運</h2><p>mybaseballgame.com 由 ${esc(who)} 營運，是球迷自製的非官方網站，與中華職棒大聯盟及各球團沒有隸屬、授權或贊助關係。聯絡信箱：hello@mybaseballgame.com。</p>
+      <p class="lede">會員是選填的。沒有登入時，你的勾選紀錄、看球明細、名字、支持球隊和照片都只存在你的裝置。</p>
+      <h2>誰在營運</h2><p>mybaseballgame.com 由 ${esc(who)} 營運，是球迷自製的非官方網站，與中華職棒大聯盟及各球團沒有隸屬、授權或贊助關係。聯絡信箱：support@mybaseballgame.com。</p>
       <h2>登入後，我們保存什麼</h2>
       <table><thead><tr><th scope="col">資料</th><th scope="col">用途</th></tr></thead><tbody>
         <tr><td>Google 或 LINE 提供的使用者識別碼</td><td>認得是同一個人登入</td></tr>
         <tr><td>Email（你用 Email 登入，或 Google、LINE 經你同意提供）</td><td>登入、必要的帳號通知；你另外同意時，才寄網站消息</td></tr>
         <tr><td>勾選的場次、名字、支持球隊</td><td>在不同裝置顯示你的紀錄與回顧圖</td></tr>
+        <tr><td>看球明細：你自己填的座位、吃喝、周邊、金額、趣事和一句話（都可以不填）</td><td>在不同裝置顯示你的明細與收據</td></tr>
+        <tr><td>你連接的 AI 助理名稱、連接與最後使用時間（有連接才有）</td><td>讓助理依你的要求讀寫紀錄，也讓你隨時中斷</td></tr>
         <tr><td>加入時間、最後登入時間、同意條款的版本</td><td>管理帳號</td></tr>
         <tr><td>索取驗證碼時的 Email 與 IP，經過加密雜湊，無法還原，約 2 天後清除</td><td>防止有人大量寄信</td></tr>
       </tbody></table>
       <h2>我們不收什麼</h2><p>不收密碼、生日、電話、地址。照片只在你的裝置上處理，不會上傳，我們看不到。</p>
       <h2>保存多久、在哪裡</h2><p>保存到你刪除帳號為止。資料放在 Cloudflare 的雲端資料庫，可能位於台灣以外的地區。刪除帳號後，資料會立刻從資料庫移除；系統的災難復原備份最長會再保留 30 天，之後自動清除。</p>
-      <h2>誰會看到</h2><p>只有營運者，以及提供服務所需的廠商：Cloudflare（主機、資料庫、寄信、機器人驗證），以及你選用的 Google 或 LINE 登入。我們不會出售你的資料，也不會提供給廣告商。網站另外用 Google Analytics 統計瀏覽與點擊，不會送出你的會員編號、Email、名字或勾選內容。</p>
+      <h2>誰會看到</h2><p>只有營運者，以及提供服務所需的廠商：Cloudflare（主機、資料庫、寄信、機器人驗證），以及你選用的 Google 或 LINE 登入。你連接 AI 助理（例如 ChatGPT、Claude）後，你的進場紀錄、看球明細、名字與支持球隊會依你的要求傳給它，並依該公司的隱私權政策處理。我們不會出售你的資料，也不會提供給廣告商。網站另外用 Google Analytics 統計瀏覽與點擊，不會送出你的會員編號、Email、名字，或明細裡的文字和金額。</p>
       <h2>你可以做什麼</h2><ul>
         <li>在<a href="#account">帳號頁</a>查看、修改、下載你的資料。</li>
         <li>隨時關閉網站消息，或刪除整個帳號。</li>
@@ -410,5 +446,5 @@ const MEMBERS = (() => {
       else if (load() && Date.now() - lastPull > 60e3) refresh();
     });
   }
-  return {on:MEMBERS_ON, init, open, leave, touch, paintNudge, renderPrivacy};
+  return {on:MEMBERS_ON, signedIn:() => Boolean(load()?.on), init, open, leave, touch, paintNudge, renderPrivacy};
 })();

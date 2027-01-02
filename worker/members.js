@@ -3,7 +3,10 @@
 // The site works without an account; everything here is off unless
 // MEMBERS_ENABLED is "true" and MEMBER_SECRET is set.
 
-export const TERMS_VERSION = "2026-12-31";
+import { readLogs, saveLogs } from "./logs.js";
+import { assistantList, assistantsEnabled, AUTHORIZE_PATH } from "./assistants.js";
+
+export const TERMS_VERSION = "2027-01-02";
 const HOUR = 3600e3, DAY = 24 * HOUR;
 const SESSION_MS = 90 * DAY, SESSION_RENEW_MS = 60 * DAY;
 const FLOW_MS = 10 * 60e3, CODE_MS = 10 * 60e3, CODE_ATTEMPTS = 5;
@@ -15,17 +18,17 @@ const PROVIDERS = new Set(["google", "line", "email"]);
 const enc = new TextEncoder();
 
 // ---- small helpers --------------------------------------------------------
-const b64url = (bytes) => btoa(String.fromCharCode(...new Uint8Array(bytes))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
-const fromB64url = (s) => Uint8Array.from(atob(String(s).replace(/-/g, "+").replace(/_/g, "/")), (c) => c.charCodeAt(0));
-const hex = (bytes) => [...new Uint8Array(bytes)].map((b) => b.toString(16).padStart(2, "0")).join("");
-const randomHex = (n) => hex(crypto.getRandomValues(new Uint8Array(n)));
-const sha256 = (s) => crypto.subtle.digest("SHA-256", enc.encode(s));
+export const b64url = (bytes) => btoa(String.fromCharCode(...new Uint8Array(bytes))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+export const fromB64url = (s) => Uint8Array.from(atob(String(s).replace(/-/g, "+").replace(/_/g, "/")), (c) => c.charCodeAt(0));
+export const hex = (bytes) => [...new Uint8Array(bytes)].map((b) => b.toString(16).padStart(2, "0")).join("");
+export const randomHex = (n) => hex(crypto.getRandomValues(new Uint8Array(n)));
+export const sha256 = (s) => crypto.subtle.digest("SHA-256", enc.encode(s));
 
-async function hmac(env, purpose, value) {
+export async function hmac(env, purpose, value) {
   const key = await crypto.subtle.importKey("raw", enc.encode(env.MEMBER_SECRET), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
   return hex(await crypto.subtle.sign("HMAC", key, enc.encode(`${purpose}\n${value}`)));
 }
-function sameText(a, b) {
+export function sameText(a, b) {
   if (typeof a !== "string" || typeof b !== "string" || a.length !== b.length) return false;
   let diff = 0;
   for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
@@ -39,19 +42,19 @@ function readCookie(request, name) {
   return "";
 }
 // Browsers always send Origin on these writes; a request without it is refused.
-function trustedOrigin(request) {
+export function trustedOrigin(request) {
   const origin = request.headers.get("origin");
   try { return Boolean(origin) && new URL(origin).origin === new URL(request.url).origin; } catch { return false; }
 }
 const isHttps = (request) => new URL(request.url).protocol === "https:";
 const sessionCookieName = (request) => (isHttps(request) ? "__Host-mbg_session" : "mbg_session");
-function cookie(request, name, value, maxAge, path = "/") {
+export function cookie(request, name, value, maxAge, path = "/") {
   return `${name}=${value}; Path=${path}; Max-Age=${maxAge}; HttpOnly; SameSite=Lax${isHttps(request) ? "; Secure" : ""}`;
 }
 const isDev = (env) => env.ENVIRONMENT === "development";
 
 export const membersEnabled = (env) => env.MEMBERS_ENABLED === "true" && String(env.MEMBER_SECRET || "").length >= 32;
-function providers(env) {
+export function providers(env) {
   return {
     google: Boolean(env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET),
     line: Boolean(env.LINE_CHANNEL_ID && env.LINE_CHANNEL_SECRET),
@@ -74,7 +77,7 @@ export function cleanName(value) {
 }
 
 // ---- sessions -------------------------------------------------------------
-async function currentMember(request, env) {
+export async function currentMember(request, env) {
   const token = readCookie(request, sessionCookieName(request));
   if (!/^[0-9a-f]{64}$/.test(token)) return null;
   const tokenHash = hex(await sha256(token)), now = Date.now();
@@ -98,8 +101,10 @@ async function startSession(request, env, memberId) {
     // housekeeping rides on logins, so no scheduled job is needed
     env.DB.prepare("DELETE FROM member_sessions WHERE expires_at < ?").bind(now),
     env.DB.prepare("DELETE FROM member_login_codes WHERE expires_at < ?").bind(now),
-    env.DB.prepare("DELETE FROM member_mail_log WHERE sent_at < ?").bind(now - 2 * DAY),
-    env.DB.prepare("DELETE FROM member_merges WHERE created_at < ?").bind(now - MERGE_UNDO_MS),
+    // Both logs are in time order, so checking only the oldest few rows keeps
+    // the cost of a login flat however many members there are.
+    env.DB.prepare("DELETE FROM member_mail_log WHERE rowid IN (SELECT rowid FROM member_mail_log ORDER BY rowid LIMIT 20) AND sent_at < ?").bind(now - 2 * DAY),
+    env.DB.prepare("DELETE FROM member_merges WHERE id IN (SELECT id FROM member_merges ORDER BY id LIMIT 20) AND created_at < ?").bind(now - MERGE_UNDO_MS),
   ]);
   return cookie(request, sessionCookieName(request), token, SESSION_MS / 1000);
 }
@@ -186,7 +191,9 @@ async function oauthStart(request, env, provider) {
     if (!member) return backToSite(request, "login_required");
     linkTo = member.id;
   }
-  const flow = { p: provider, s: randomHex(16), n: randomHex(16), v: randomHex(32), l: linkTo, e: Date.now() + FLOW_MS };
+  // Logging in on the way to an assistant's consent page: come back to that page.
+  const next = url.searchParams.get("next") || "", then = next.startsWith(`${AUTHORIZE_PATH}?`) && next.length <= 1800 && !linkTo ? next : "";
+  const flow = { t: then, p: provider, s: randomHex(16), n: randomHex(16), v: randomHex(32), l: linkTo, e: Date.now() + FLOW_MS };
   const body = b64url(enc.encode(JSON.stringify(flow)));
   const value = `${body}.${await hmac(env, "flow", body)}`;
   const target = new URL(conf.authorize);
@@ -243,8 +250,9 @@ async function oauthCallback(request, env, provider) {
     if (!member || member.id !== flow.l) return backToSite(request, "login_required");
     return backToSite(request, (await linkIdentity(env, member.id, provider, claims.sub, email)) || "linked");
   }
-  const member = await memberForLogin(env, provider, claims.sub, email);
-  return backToSite(request, member.created ? "welcome" : "ok", [await startSession(request, env, member.id)]);
+  const member = await memberForLogin(env, provider, claims.sub, email), session = await startSession(request, env, member.id);
+  if (flow.t) return redirect(url.origin + flow.t, [cookie(request, FLOW_COOKIE, "", 0, "/api/auth"), session]);
+  return backToSite(request, member.created ? "welcome" : "ok", [session]);
 }
 
 // ---- e-mail code ----------------------------------------------------------
@@ -318,29 +326,31 @@ async function emailVerify(request, env, tools) {
 }
 
 // ---- member data ----------------------------------------------------------
-async function pickIds(env, memberId) {
+export async function pickIds(env, memberId) {
   const rows = await env.DB.prepare("SELECT game_id FROM member_picks WHERE member_id = ? ORDER BY game_id").bind(memberId).all();
   return (rows.results || []).map((r) => r.game_id);
 }
 async function memberView(env, member) {
-  const [identities, picks, merge] = await Promise.all([
+  const [identities, picks, merge, logs, assistants] = await Promise.all([
     env.DB.prepare("SELECT provider, email FROM member_identities WHERE member_id = ? ORDER BY created_at").bind(member.id).all(),
     pickIds(env, member.id),
     env.DB.prepare("SELECT added_json, created_at FROM member_merges WHERE member_id = ? AND created_at > ? ORDER BY id DESC LIMIT 1").bind(member.id, Date.now() - MERGE_UNDO_MS).first(),
+    readLogs(env, member.id),
+    assistantList(env, member.id),
   ]);
   return {
     member: {
       id: member.id, displayName: member.display_name, team: member.team, news: member.news_opt_in === 1,
       createdAt: new Date(member.created_at).toISOString(), identities: identities.results || [],
     },
-    picks,
+    picks, logs, assistants,
     merge: merge ? { added: JSON.parse(merge.added_json).length, undoUntil: new Date(merge.created_at + MERGE_UNDO_MS).toISOString() } : null,
   };
 }
-const addPicks = (env, memberId, ids) => env.DB.prepare(
+export const addPicks = (env, memberId, ids) => env.DB.prepare(
   "INSERT OR IGNORE INTO member_picks (member_id, game_id, created_at) SELECT ?1, value, ?2 FROM json_each(?3)",
 ).bind(memberId, Date.now(), JSON.stringify(ids));
-const removePicks = (env, memberId, ids) => env.DB.prepare(
+export const removePicks = (env, memberId, ids) => env.DB.prepare(
   "DELETE FROM member_picks WHERE member_id = ?1 AND game_id IN (SELECT value FROM json_each(?2))",
 ).bind(memberId, JSON.stringify(ids));
 
@@ -386,7 +396,7 @@ async function memberApi(request, env, path, tools) {
   if (method === "PATCH" && path === "/api/me") return updateMember(env, member, body, tools);
   if (method === "DELETE" && path === "/api/me") {
     if (body.confirm !== member.id) return tools.apiError("confirm_needed");
-    await env.DB.batch(["member_picks", "member_merges", "member_sessions", "member_identities"]
+    await env.DB.batch(["member_logs", "member_assistant_codes", "member_assistants", "member_picks", "member_merges", "member_sessions", "member_identities"]
       .map((table) => env.DB.prepare(`DELETE FROM ${table} WHERE member_id = ?`).bind(member.id))
       .concat(env.DB.prepare("DELETE FROM members WHERE id = ?").bind(member.id)));
     return tools.json({ ok: true }, 200, { "set-cookie": cookie(request, sessionCookieName(request), "", 0) });
@@ -398,6 +408,12 @@ async function memberApi(request, env, path, tools) {
     if (total.n + add.length > MAX_PICKS) return tools.apiError("too_many_picks");
     await env.DB.batch([removePicks(env, member.id, remove), addPicks(env, member.id, add)]);
     return tools.json({ ok: true, picks: await pickIds(env, member.id) });
+  }
+  if (method === "POST" && path === "/api/me/logs") return saveLogs(env, member, body, tools);
+  const assistant = path.match(/^\/api\/me\/assistants\/([0-9a-f]{24})$/);
+  if (method === "DELETE" && assistant) {
+    await env.DB.prepare("DELETE FROM member_assistants WHERE id = ? AND member_id = ?").bind(assistant[1], member.id).run();
+    return tools.json({ ok: true });
   }
   // First sync of a device: union of both sides, nothing is removed.
   if (method === "POST" && path === "/api/me/picks/merge") {
@@ -416,6 +432,8 @@ async function memberApi(request, env, path, tools) {
     await env.DB.batch([
       removePicks(env, member.id, JSON.parse(merge.added_json)),
       env.DB.prepare("DELETE FROM member_merges WHERE id = ?").bind(merge.id),
+      // logs that came along with those games; the device that merged keeps its own copy
+      env.DB.prepare("DELETE FROM member_logs WHERE member_id = ?1 AND game_id IN (SELECT value FROM json_each(?2))").bind(member.id, merge.added_json),
     ]);
     return tools.json({ ok: true, ...(await memberView(env, member)) });
   }
@@ -439,7 +457,7 @@ export async function handleMembers(request, env, tools) {
   const url = new URL(request.url), path = url.pathname, method = request.method;
   if (!membersEnabled(env)) return tools.apiError("members_disabled", 503);
   if (method === "GET" && path === "/api/auth/config") {
-    return tools.json({ ok: true, providers: providers(env), turnstileSiteKey: env.TURNSTILE_SITE_KEY || "", termsVersion: TERMS_VERSION });
+    return tools.json({ ok: true, providers: providers(env), turnstileSiteKey: env.TURNSTILE_SITE_KEY || "", termsVersion: TERMS_VERSION, assistants: assistantsEnabled(env) });
   }
   const oauth = path.match(/^\/api\/auth\/(google|line)\/(start|callback)$/);
   if (method === "GET" && oauth) {

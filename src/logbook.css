@@ -1,0 +1,133 @@
+  /* ---- Game log (src/logbook.js) ---- */
+  #view-log h1{font-size:30px;line-height:1.3}
+  .lg-lede{margin-top:8px;max-width:38em;color:var(--ink-dim);font-size:15px;line-height:1.75}
+  a.btn-ghost{text-decoration:none}
+  .first>[data-today] .lg-today{margin-bottom:16px}
+  .rec-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0;margin:0 0 20px;border-bottom:1px solid var(--rule)}
+  .rec-tabs[hidden]{display:none}
+  .rec-tabs a{display:flex;align-items:baseline;justify-content:center;flex-wrap:wrap;gap:2px 8px;min-height:48px;padding:12px 6px;color:var(--ink-dim);font-size:16px;font-weight:700;text-decoration:none;border-bottom:3px solid transparent;margin-bottom:-1px}
+  .rec-tabs a:hover{color:var(--ink)}
+  .rec-tabs a[aria-current]{color:var(--ink);border-color:var(--ink)}
+  .rec-tabs small{font-size:12px;font-weight:500;color:var(--ink-dim)}
+  .lg-today{margin:0 0 22px;padding:18px 20px;border:2px solid var(--ink);border-radius:12px;background:var(--panel);text-align:left}
+  .lg-today h2{font-size:18px;line-height:1.4;margin-bottom:8px}
+  .lg-today>div{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid var(--rule)}
+  .lg-today button{flex:none;min-height:44px}
+  .lg-bridge{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px 20px;margin:20px 0 8px;padding:14px 0;border-top:2px solid var(--ink);border-bottom:1px solid var(--rule)}
+  .lg-bridge p{font-size:15px;font-weight:700}
+  .lg-season{margin:14px 24px 0;padding:22px 20px;border:1px dashed var(--ink-dim);border-radius:4px}
+  .lg-season[hidden]{display:none}
+  .lg-season h3{font-size:18px;margin-bottom:12px}
+  .lg-season p{font-size:14px;color:var(--ink-dim)}
+  .lg-tops{list-style:none;display:flex;flex-wrap:wrap;gap:6px 24px;margin-top:16px;padding-top:14px;border-top:1px dashed var(--rule);font-size:13px;color:var(--ink-dim)}
+  .lg-tops:empty{display:none}
+  .lg-tops b{margin:0 6px;font-size:15px;color:var(--ink)}
+  .lg-season-acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+  .season-asof{margin:0 0 16px;font-size:14px;color:var(--ink-dim)}
+  .season-empty{padding:44px 0 60px;border-top:2px solid var(--ink)}
+  .season-empty h1{font-size:30px;line-height:1.3}
+  .season-empty p{margin:10px 0 22px;max-width:34em;font-size:15px;line-height:1.75;color:var(--ink-dim)}
+  .lg-stats{display:flex;flex-wrap:wrap;gap:10px 26px;font-size:13px;color:var(--ink-dim)}
+  .lg-stats b{display:block;font:800 26px/1.15 "Manrope",sans-serif;color:var(--ink);font-variant-numeric:tabular-nums}
+  .lg-stats i{font-style:normal;font-size:16px;color:var(--ink-dim)}
+  .lg-list{list-style:none}
+  .lg-item{display:grid;grid-template-columns:64px minmax(0,1fr) auto;align-items:center;gap:16px;width:100%;min-height:72px;padding:12px 4px;border-bottom:1px solid var(--rule);text-align:left}
+  .lg-item:hover{background:var(--panel)}
+  .lg-date{font-size:12px;color:var(--ink-dim)}
+  .lg-date b{display:block;font:800 17px/1.25 "Manrope",sans-serif;color:var(--ink);font-variant-numeric:tabular-nums}
+  .lg-main{display:grid;gap:4px;min-width:0}
+  .lg-teams{display:flex;align-items:center;flex-wrap:wrap;gap:3px 6px;font-size:14px;font-weight:700}
+  .lg-teams b{font-family:"Manrope",sans-serif;padding:0 2px}
+  .lg-teams small{font-size:12px;font-weight:500;color:var(--ink-dim);margin-left:4px}
+  .lg-brief{font-size:13px;color:var(--ink-dim);line-height:1.5;overflow-wrap:anywhere}
+  .lg-item.done .lg-brief{color:var(--ink)}
+  .lg-go{font-size:13px;font-weight:700;padding:8px 14px;border:1px solid var(--rule);border-radius:99px;white-space:nowrap}
+  .lg-item:not(.done) .lg-go{background:var(--ink);border-color:var(--ink);color:var(--ground)}
+  .lg-empty{margin-top:28px;padding:36px 0;border-top:2px solid var(--ink)}
+  .lg-empty p{margin-bottom:18px;font-size:15px;color:var(--ink-dim)}
+  .lg-foot{margin-top:18px;font-size:13px;color:var(--ink-dim)}
+  .lg-foot a{color:inherit;text-underline-offset:3px}
+  #lg-picture.busy img{opacity:.35}
+  .lg-acts button:disabled{opacity:.5;cursor:default}
+  .card.pending{display:flex;align-items:center;gap:10px;background:var(--panel)}
+  .card.pending .card-no:empty{display:none}
+  .card.pending .card-venue{margin-left:auto}
+  #log-toast{z-index:12}
+  #s-pending{display:block;font-size:12px;color:var(--ink-dim)}
+  #s-pending:empty{display:none}
+
+  .lg-dlg{width:min(980px,calc(100% - 24px));height:min(860px,calc(100dvh - 24px));padding:0;overflow:hidden}
+  .lg-dlg[open]{display:flex;flex-direction:column}
+  .lg-top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 20px;border-bottom:1px solid var(--rule)}
+  .lg-top h2{font-size:18px;line-height:1.35}
+  .lg-top p{font-size:13px;color:var(--ink-dim)}
+  .lg-edit{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 340px}
+  .lg-dlg[data-mode="print"] .lg-edit,.lg-dlg[data-mode="print"] .lg-bar,.lg-dlg[data-mode="edit"] .lg-printed{display:none}
+  #lg-form{overflow-y:auto;overscroll-behavior:contain;padding:4px 20px 24px}
+  #lg-form fieldset{border:0;padding:20px 0 4px}
+  #lg-form fieldset+fieldset{border-top:1px solid var(--rule);margin-top:16px}
+  #lg-form legend{float:left;width:100%;font-size:16px;font-weight:700;margin-bottom:12px}
+  #lg-form legend+*{clear:both}
+  .lg-chips{display:flex;flex-wrap:wrap;gap:8px}
+  .lg-chip{display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:8px 15px;border:1px solid var(--rule);border-radius:10px;background:var(--panel-2);font-size:15px;font-weight:500;touch-action:manipulation}
+  .lg-chip:hover{border-color:var(--ink-dim)}
+  .lg-chip.on{background:var(--ink);border-color:var(--ink);color:var(--ground);font-weight:700}
+  .lg-chip b{min-width:22px;padding:1px 6px;border-radius:99px;background:var(--accent-fill);color:#12121A;font:800 13px/1.5 "Manrope",sans-serif;text-align:center}
+  .lg-dlg input[type="text"]{width:100%;min-height:46px;padding:9px 13px;border:1px solid var(--rule);border-radius:10px;background:var(--panel);font-size:16px}
+  .lg-dlg input::placeholder{color:var(--ink-dim);opacity:.8}
+  .lg-two{display:grid;grid-template-columns:minmax(0,1fr) 132px;gap:8px;margin-top:10px}
+  .lg-own{display:flex;gap:8px;margin-top:10px}
+  .lg-own .btn-ghost{flex:none;min-height:46px}
+  #lg-form fieldset>input{margin-top:10px}
+  .lg-price{position:relative;display:block}
+  .lg-price i{position:absolute;left:11px;top:0;line-height:46px;font-style:normal;font-size:12px;color:var(--ink-dim);pointer-events:none}
+  .lg-dlg .lg-price input{padding-left:42px;font-variant-numeric:tabular-nums}
+  .lg-rows{margin-top:12px;border-top:1px dashed var(--ink-dim)}
+  .lg-row{display:grid;grid-template-columns:minmax(0,1fr) auto 124px;align-items:center;gap:12px;padding:8px 0;border-bottom:1px dashed var(--rule)}
+  .lg-name{font-size:15px;font-weight:700;overflow-wrap:anywhere}
+  .lg-step{display:flex;align-items:center}
+  .lg-step button{width:44px;height:44px;border:1px solid var(--rule);border-radius:10px;font-size:18px;line-height:1;touch-action:manipulation}
+  .lg-step button:hover{border-color:var(--ink-dim)}
+  .lg-step b{min-width:34px;text-align:center;font:800 16px/1 "Manrope",sans-serif}
+  .lg-by{margin-top:16px;padding:10px 14px;border-radius:10px;background:var(--panel-2);font-size:13px}
+  .lg-clear{margin-top:20px;font-size:13px;color:var(--ink-dim)}
+  .lg-clear button{min-height:44px;text-decoration:underline;text-underline-offset:3px}
+  .lg-side{overflow-y:auto;padding:22px 26px;background:var(--panel-2);border-left:1px solid var(--rule)}
+  .lg-side canvas{display:block;width:100%;height:auto;filter:drop-shadow(0 10px 18px rgba(0,0,0,.18))}
+  .lg-bar{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:12px 20px calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--rule)}
+  #lg-total{font-size:13px;color:var(--ink-dim);line-height:1.45;min-width:0}
+  #lg-total b{display:block;font-size:15px;color:var(--ink)}
+  .lg-bar .cta{flex:none}
+  .lg-printed{flex:1;min-height:0;overflow-y:auto;display:grid;grid-template-columns:minmax(0,400px) minmax(0,280px);justify-content:center;gap:32px;padding:24px 20px calc(24px + env(safe-area-inset-bottom))}
+  #lg-picture{aspect-ratio:9/16;border-radius:10px;overflow:hidden;background:var(--panel-2)}
+  #lg-picture img{display:block;width:100%;height:100%;-webkit-touch-callout:default}
+  .lg-busy{padding:40px 20px;font-size:14px;text-align:center;color:var(--ink-dim)}
+  .lg-roll{animation:lg-roll .8s cubic-bezier(.2,.7,.2,1) both}
+  @keyframes lg-roll{from{clip-path:inset(0 0 100% 0)}to{clip-path:inset(0)}}
+  .lg-acts{display:flex;flex-direction:column;gap:10px;align-self:center}
+  .lg-acts .cta,.lg-acts .btn-ghost{justify-content:center;min-height:48px}
+  .lg-acts p{font-size:13px;color:var(--ink-dim);min-height:1.5em}
+  .lg-toggle{display:flex;align-items:center;gap:10px;min-height:44px;font-size:15px;cursor:pointer}
+  .lg-toggle input{width:22px;height:22px;accent-color:var(--ink)}
+  @media (max-width:860px){ .lg-edit{grid-template-columns:minmax(0,1fr)} .lg-side{display:none} }
+  @media (max-width:640px){
+    #view-log h1{font-size:26px}
+    .card.pending{gap:5px;padding-inline:8px}
+    .card.pending .card-score{min-width:0}
+    .card.pending .card-no{display:none}
+    .card.pending .card-venue{display:none}
+    .card.pending .card-tag{margin-left:auto}
+    .lg-season{margin-inline:18px;padding-inline:16px}
+    .lg-season-acts>*{flex:1;justify-content:center;white-space:nowrap}
+    .lg-today{padding:14px 16px}
+    .lg-stats{gap:10px 20px}
+    .lg-item{grid-template-columns:50px minmax(0,1fr) auto;gap:10px;padding-inline:0}
+    .lg-go{padding:8px 11px}
+    .lg-dlg{width:100%;max-width:none;height:100dvh;max-height:none;margin:0;border:0;border-radius:0}
+    .lg-top,.lg-bar{padding-inline:16px} #lg-form{padding-inline:16px}
+    .lg-row{grid-template-columns:minmax(0,1fr) auto 104px;gap:8px}
+    .lg-printed{grid-template-columns:minmax(0,1fr);gap:16px;align-content:start;padding-inline:16px}
+    #lg-picture{width:min(100%,calc((100dvh - 310px) * .5625),360px);margin:0 auto}
+    .lg-acts{align-self:start}
+  }
+  @media (prefers-reduced-motion:reduce){ .lg-roll{animation:none} }

@@ -9,7 +9,9 @@
 
 ## 1. 資料表與會員密鑰（必做）
 
-先在測試站的資料庫建立會員資料表，列出的清單應該只有 `0004_members.sql`：
+先在測試站的資料庫建立資料表，第一次會列出 `0004_members.sql` 和 `0005_logs_assistants.sql`：
+
+> **順序很重要：先建立資料表，再推送程式。** Cloudflare 不會自動建立，順序反了會員頁會暫時打不開。
 
 ```bash
 npm run db:migrate:staging
@@ -68,9 +70,20 @@ Google 不允許在 IG、Threads、LINE 這類 App 內建的瀏覽器登入，�
 2. 免費方案只能寄給你自己驗證過的信箱，足夠測試。要寄給一般會員，需升級 Workers Paid（每月 5 美元起，含 3,000 封，之後每 1,000 封 0.35 美元）。升級前請在後台確認當時的價格。
 3. 打開 `wrangler.jsonc` 裡 `send_email` 那一行的註解。沒完成第 1 項之前不要打開。
 4. 需要 Turnstile。測試站若已設定過 `TURNSTILE_SITE_KEY` 和 `TURNSTILE_SECRET_KEY` 就不用再做。
-5. 對外信箱 `hello@mybaseballgame.com`：Cloudflare → Email Routing，轉寄到你的信箱。隱私權說明會公開這個地址，公開前一定要能收信。
+5. 對外信箱 `support@mybaseballgame.com`：Cloudflare → Email Routing，轉寄到你的信箱。隱私權說明會公開這個地址，公開前一定要能收信。
 
 寄信上限由 `EMAIL_DAILY_LIMIT` 控制（測試站 50 封、正式站 200 封），避免被濫用時產生費用。
+
+## 4-2. AI 助理（看球明細）
+
+不需要申請任何金鑰。`wrangler.jsonc` 的 `ASSISTANTS_ENABLED` 為 `"true"` 就會開啟。
+
+1. 在 ChatGPT 或 Claude 新增自訂連接器，網址填 `https://staging.mybaseballgame.com/mcp`，登入選項維持預設。
+2. 會跳到本站，登入後按「同意連接」。
+3. 試著說：「幫我記 2026 年 3 月 29 日桃猿那場，坐一壘側，喝了兩杯啤酒」。
+4. 網站的「看球明細」應該出現這一場；會員頁可以中斷連接。
+
+測試站若有開 Cloudflare Access，要讓 `/mcp`、`/oauth/*`、`/.well-known/oauth-*` 不受限制，否則 AI 助理連不進來。
 
 ## 5. 測試站驗收
 
@@ -87,11 +100,12 @@ Google 不允許在 IG、Threads、LINE 這類 App 內建的瀏覽器登入，�
 
 - [ ] 決定營運者名稱，填入 `tools/build.py` 的 `MEMBER_OPERATOR`（沒填會擋住建置）
 - [ ] 隱私權說明（`src/members.js` 的 `renderPrivacy`）請律師看過
-- [ ] `hello@mybaseballgame.com` 收得到信
+- [ ] `support@mybaseballgame.com` 收得到信
 - [ ] 正式站資料表：合併到 `main` 之前先執行 `npm run db:migrate:production`
 - [ ] 第 1～4 步的密鑰，把 `--env=""` 換成 `--env production` 各存一次；`MEMBER_SECRET` 用新的一組
 - [ ] 正式站的 Turnstile 已設定
 - [ ] `wrangler.jsonc` 的 `env.production`：`MEMBERS_ENABLED` 改 `"true"`，並加上 `send_email`
+- [ ] 看球明細要一起公開時：`tools/build.py` 的 `LOGBOOK_LIVE = True`；AI 助理要公開時：`env.production` 的 `ASSISTANTS_ENABLED` 改 `"true"`
 - [ ] `tools/build.py`：`MEMBERS_LIVE = True`，重新建置
 - [ ] LINE channel 改 Published；Google 改 In production
 

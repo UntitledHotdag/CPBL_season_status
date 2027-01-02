@@ -4,6 +4,7 @@
     src/app.html  (template, contains data placeholders and /*__GA_ID__*/)
   + src/seasons.json (per-season settings: half split, opening day, key dates)
   + src/members.js, src/members.css (optional accounts; see MEMBERS_LIVE below)
+  + src/logbook.js, src/logbook.css, src/log-core.js, src/log-options.json (game log, see LOGBOOK_LIVE)
   + src/games.json (2026: 360 games, compact JSON)
   + src/games-2027.json (2027: fixtures and results; [] until the schedule is out)
   + src/postseason.json (completed postseason games, compact JSON)
@@ -33,6 +34,9 @@ TS_ZONE_OPEN = False
 # Going live needs the operator's legal name for the privacy page, and
 # MEMBERS_ENABLED plus the login secrets on the production Worker.
 MEMBERS_LIVE = False
+# 看球明細 (per-game log and receipts). False = only staging and localhost show it.
+# Works without an account, so it can go live before or after MEMBERS_LIVE.
+LOGBOOK_LIVE = False
 MEMBER_OPERATOR = ""
 TEAMS = {"中信兄弟", "樂天桃猿", "味全龍", "台鋼雄鷹", "統一7-ELEVEn獅", "富邦悍將"}
 
@@ -49,6 +53,15 @@ def check_season(year, games):
         assert ("as" in g) == ("hs" in g), f"{where}: only one score"
         if "as" in g:
             assert isinstance(g["as"], int) and isinstance(g["hs"], int) and g.get("v"), f"{where}: finished game needs scores and venue"
+
+
+def inline_core():
+    """src/log-core.js is an ES module the Worker imports; the page gets it as one object."""
+    core = (ROOT / "src/log-core.js").read_text(encoding="utf-8")
+    names = re.findall(r"^export (?:const|function) (\w+)", core, flags=re.M)
+    body = re.sub(r"^export ", "", core, flags=re.M)
+    assert names and "export" not in re.sub(r"//.*", "", body), "log-core.js: use plain `export const|function` only"
+    return "(() => {\n" + body + "return {" + ", ".join(names) + "};\n})()"
 
 
 def main():
@@ -124,6 +137,15 @@ def main():
     members_js = members_js.replace("/*__TERMS_VERSION__*/", json.dumps(terms))
     tpl = tpl.replace("/*__MEMBERS_JS__*/", members_js)
     tpl = tpl.replace("/*__MEMBERS_CSS__*/", (ROOT / "src/members.css").read_text(encoding="utf-8"))
+    options = json.loads((ROOT / "src/log-options.json").read_text(encoding="utf-8"))
+    for key in ("areas", "moments"):
+        assert len({o["id"] for o in options[key]}) == len(options[key]), f"log-options.json: duplicate id in {key}"
+    logbook_js = (ROOT / "src/logbook.js").read_text(encoding="utf-8")
+    logbook_js = logbook_js.replace("/*__LOGBOOK_LIVE__*/", "true" if LOGBOOK_LIVE else "false")
+    logbook_js = logbook_js.replace("/*__LOG_OPTIONS__*/", json.dumps(options, ensure_ascii=False, separators=(",", ":")))
+    logbook_js = logbook_js.replace("/*__LOG_CORE__*/", inline_core())
+    tpl = tpl.replace("/*__LOGBOOK_JS__*/", logbook_js)
+    tpl = tpl.replace("/*__LOGBOOK_CSS__*/", (ROOT / "src/logbook.css").read_text(encoding="utf-8"))
     page = tpl.replace("/*__GAMES_JSON__*/", games_js)
     page = page.replace("/*__SEASONS_JSON__*/", json.dumps(seasons, ensure_ascii=False, separators=(",", ":")))
     page = page.replace("/*__GAMES_2027_JSON__*/", json.dumps(games_2027, ensure_ascii=False, separators=(",", ":")))

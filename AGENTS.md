@@ -2,17 +2,17 @@
 
 > 給 AI 開發助手（Claude、Codex、Cursor 等）與新加入的開發者閱讀的專案說明。
 > 動手改任何東西之前，先讀完「0. 給 AI 的工作守則」與「6. 開發流程」。
-> 最後更新：2026-12-31 · 維護者：Johnson Lin（GitHub: UntitledHotdag）
+> 最後更新：2027-01-02 · 維護者：Johnson Lin（GitHub: UntitledHotdag）
 
 ---
 
 ## 0. 給 AI 的工作守則（必讀）
 
 1. **不要直接改 `docs/index.html`**。它是建置產物，會被覆蓋。要改網站就改 `src/app.html`，再執行 `python3 tools/build.py`。
-2. **不登入就能完整使用全部功能，一般訪客不會呼叫後端**。核准的後端範圍只有：會員系統（`worker/members.js`，規格與設定見 `MEMBER_SETUP.md`）、台灣大賽匿名預測 API（已停止收件，資料保留）、受 Cloudflare Access 保護的管理架構。MCP 仍在規劃中，動工前要先經維護者同意並更新本條（見 §8）。
+2. **不登入就能完整使用全部功能，一般訪客不會呼叫後端**。核准的後端範圍只有：會員系統（`worker/members.js`，規格與設定見 `MEMBER_SETUP.md`）、看球明細同步（`worker/logs.js`）、會員自己的 AI 助理連接（`worker/assistants.js`，MCP，2027-01 經維護者同意）、台灣大賽匿名預測 API（已停止收件，資料保留）、受 Cloudflare Access 保護的管理架構。新增其他後端範圍前，要先經維護者同意並更新本條（見 §8）。
 3. **不得使用 CPBL 或各球團的官方 Logo、商標、官方照片**。一般介面的球隊徽章以「一個英文字母＋代表色」自製（見 §5.3）；台灣大賽下載預測圖改用球隊全名，不以 B／W 代替 Logo。
 4. **介面文字使用繁體中文（台灣用語）**；程式識別名稱、commit message 使用英文。
-5. **照片永遠只存在使用者自己的瀏覽器**。勾選紀錄、名字、支持球隊只有在使用者登入會員並確認後才同步到雲端；不得新增其他個資欄位（生日、電話、地址、密碼）。GA 事件不得帶入會員編號、Email、名字、照片或搜尋字串內容。改動會員資料的收集範圍，必須同步更新 `src/members.js` 的隱私權說明與 `worker/members.js` 的 `TERMS_VERSION`。
+5. **照片永遠只存在使用者自己的瀏覽器**。勾選紀錄、看球明細、名字、支持球隊只有在使用者登入會員並確認後才同步到雲端；不得新增其他個資欄位（生日、電話、地址、密碼）。GA 事件不得帶入會員編號、Email、名字、照片、搜尋字串，或看球明細的文字與金額。改動會員資料的收集範圍，必須同步更新 `src/members.js` 的隱私權說明與 `worker/members.js` 的 `TERMS_VERSION`。
 6. **只計「進場觀賽」**：轉播、直播不算，文案不得暗示可以登記電視觀賽。
 7. 改完務必驗證：手機寬度 390px 與桌機 1280px、淺色與深色模式、頁面不可出現水平捲軸、瀏覽器 console 無錯誤（見 §6.4）。
 8. 改動資料（`src/games.json`）只能透過 `tools/parse_cpbl_pdf.py` 重新產生，不要手改；若必須手動修正，要在 commit message 寫明原因與來源。
@@ -26,7 +26,8 @@
 | 項目 | 內容 |
 |---|---|
 | 名稱 | CPBL 進場戰績（品牌網址 mybaseballgame.com） |
-| 一句話 | 球迷依年度勾選中華職棒一軍「進場看過」的比賽，得到該年觀賽摘要與觀賽勝率，再放上自己拍的球場照片，下載一張 1080×1920 的賽季回顧圖 |
+| 一句話 | 球迷先記下每一場進場的比賽與回憶（座位、吃喝、周邊、趣事），再隨時回來看這一年到目前為止的戰績與累計，最後做成收據和賽季回顧圖 |
+| 產品順序 | **先記錄每一場，再看整年**（2027-01 維護者決定）。新功能先問：能不能讓「記下這一場」更快、或讓「這一年」更好看 |
 | 初衷 | 季末想用在球場拍的照片＋整季觀賽數據，好好回顧這一季 |
 | 目標使用者 | 台灣職棒進場球迷，主要用手機瀏覽（mobile first） |
 | 資料範圍 | **2026（職棒 37 年）**：例行賽 360 場、季後挑戰賽、台灣大賽 G1–G6，已全部完賽。**2027（職棒 38 年）**：3/27 開幕；完整賽程公布前只放開幕賽程與重要日期（`src/seasons.json`），完賽後才可勾選 |
@@ -62,6 +63,9 @@ CPBL_season_status/
 ├── src/
 │   ├── app.html           ← 網站原始碼（唯一要手改的前端檔案；含 /*__GAMES_JSON__*/、/*__GA_ID__*/ 佔位符）
 │   ├── members.js / members.css ← 會員前端（登入頁、帳號頁、同步、隱私權說明）；建置時嵌入
+│   ├── logbook.js / logbook.css ← 看球明細前端（清單、點選視窗、收據繪圖）；建置時嵌入
+│   ├── log-core.js        ← 明細規則、加總與收據內容；網頁與 Worker 共用，不可有 DOM 或儲存
+│   ├── log-options.json   ← 看台區域、吃喝、周邊、趣事的選項（改這裡就會同時更新網頁與 AI 助理）
 │   ├── seasons.json       ← 各年度設定：職棒年、上半季場次、開幕戰、重要日期、是否完賽
 │   ├── games.json         ← 2026 例行賽 360 場精簡資料（由 parse_cpbl_pdf.py 產生）
 │   ├── games-2027.json    ← 2027 例行賽；賽程公布前為 []，未開打的場次不寫 as／hs
@@ -95,7 +99,7 @@ CPBL_season_status/
 
 - **單一 HTML 前端**：所有 CSS、JS、賽程資料都內嵌在 `docs/index.html`。無框架、無打包工具，純 vanilla JS；匿名預測才呼叫 Worker API。
 - **外部資源**：Google Fonts（Manrope、Noto Sans TC）、正式站 GA4 的 `gtag.js`，以及匿名預測所需的 Cloudflare Turnstile。
-- **路由**：hash router，包含 `#intro`、`#pick`、`#result`、`#taiwan-series`、`#community`。瀏覽器上一頁可用；`#result` 在沒有勾選時會導回 `#pick`。
+- **路由**：hash router，包含 `#intro`、`#pick`、`#result`、`#log`、`#account`、`#privacy`、`#taiwan-series`（已關閉）。主選單只有三個：**記錄**（`#pick`＋`#log`）、**我的球季**（`#result`）、**會員**；首頁由左上角 Logo 進入。`#result` 沒有紀錄時顯示說明，不再導走。
 - **本機狀態儲存**：
 
 | 位置 | key | 內容 |
@@ -103,6 +107,7 @@ CPBL_season_status/
 | localStorage | `cpbl-picks-v2` | 所有年度的勾選，跨年度場次 ID 陣列（例 `["2026-A-001","2027-A-003"]`） |
 | localStorage | `cpbl2026-picks` | 舊格式（只有 2026）。第一次開啟時讀入 v2；之後 2026 有變動仍同步寫入，網站回滾時不會遺失 |
 | localStorage | `cpbl-season` | 手動選擇的年度 |
+| localStorage | `cpbl-logs-v1`、`cpbl-log-money` | 看球明細；收據是否顯示金額 |
 | localStorage | `cpbl2026-team` | 成果頁版面：球隊全名，或 `NONE`（觀賽摘要） |
 | localStorage | `cpbl2026-theme` | `light` / `dark` |
 | localStorage | `cpbl2026-name` | 使用者在成果頁輸入的名字 |
@@ -129,7 +134,7 @@ CPBL_season_status/
 | 選擇賽事 `#pick` | 三種檢視：**月曆**（預設，格子內為對戰字母小徽章，點日期在下方展開當日卡片）、**周曆**（7 天、左右換週）、**列表**（整季、依月份分段且月份標題 sticky）。篩選：球隊（6 隊）、月份（全季／上半季／下半季／3–10 月）、球場、只看已選、搜尋。右下角「看我的戰績 →」、「清除所有」（7 秒內可復原） |
 | 我的戰績 `#result` | 主視覺（可上傳照片並拖曳/縮放取景）→ 名字 → **選擇版面（你支持的球隊）** 下拉 → 觀賽摘要、球隊觀賽勝率或季後挑戰賽專用版面 → **賽季回顧圖卡片**（即時縮圖＋下載）→ 球隊細項、主場觀賽、球場踩點、每月進場 → 最底部「每一場的比賽明細」（上半季、下半季、季後挑戰賽、台灣大賽 TBD）。右下角「← 回到選擇賽事」 |
 | 台灣大賽 `#taiwan-series` | G1–G7 逐場預測（每場開賽時間到即鎖定）→ 同裝置保存預測 → 賽果資料標記 `dataReady` 後進入對答案；另有系列賽最終勝場預測、匿名比例圖，以及僅在完賽資料齊全後開放的賽後回顧圖 |
-| 社群 `#community` | 目前只顯示「即將上線」；不讀取作品、也不接受 Threads 投稿。管理介面與資料表保留，但 API 同樣停用 |
+| 社群 | **2027-01 決定不做**，頁面與選單已移除，`#community` 會回首頁。管理介面、資料表與停用的 API 保留，不再開發 |
 
 完整 sitemap、使用者路徑、台灣大賽三種圖卡與後續功能規劃見 [SYSTEM_DESIGN.md](SYSTEM_DESIGN.md)。實作狀態以程式碼及資料檔為準，不把「已規劃」當成「已上線」。
 
@@ -138,7 +143,7 @@ CPBL_season_status/
 - `loadSeason(year)` 重建該年所有資料（`GAMES`、`SLOTS`、`SEASON`…）；`setSeason(year)` 供介面切換，會清掉篩選、月曆位置與「復原」提示。新增年度＝在 `SEASON_DATA`、`src/seasons.json` 與 `tools/build.py` 各加一筆。
 - **預設年度**＝最新一個「已有完賽場次」的年度，所以 2027 第一筆賽果上線後會自動切過去；使用者手動選過的年度會記住，直到預設年度改變。
 - **場次 ID** 跨年度唯一：`{年}-{A 例行賽｜E 季後挑戰賽｜C 台灣大賽}-{三位數}`，例如 `2026-A-001`。記憶體內仍用短鍵（`1`、`E1`、`T1`）。
-- 沒有比分的場次是 `upcoming`，唯讀、不可勾選。球季進行中（`status` 不是 `final`）基準線文案為「目前全季勝率」。
+- 沒有比分的場次是 `upcoming`；看球明細開啟時，比賽當天起可以勾選（見 §5.1.5），其他情況唯讀。球季進行中（`status` 不是 `final`）基準線文案為「目前全季勝率」。
 - 球季全部結束後，把該年 `status` 改為 `final`。
 
 ### 5.1.2 開幕倒數（首頁）
@@ -157,6 +162,25 @@ CPBL_season_status/
 - 同步：localStorage `cpbl-member` 記住雲端上次確認的內容（`ack`）。本機與 `ack` 的差異＝待送出的變更，所以離線勾選、兩台同時勾選都不會遺失。新裝置第一次登入，若本機有帳號沒有的場次，要使用者確認才合併（聯集），7 天內可復原。
 - 資料表在 `migrations/0004_members.sql`；刪除帳號會立即刪除五張表的資料。
 - 測試：`npm test`（`tests/members.test.mjs`）。改登入或同步流程時必須先加測試。
+
+### 5.1.5 看球明細與收據（測試中）
+
+- 開關：前端 `tools/build.py` 的 `LOGBOOK_LIVE`（`False` 時只有 staging／localhost 看得到）。不登入就能完整使用；登入後才同步。
+- 一場一筆，存 localStorage `cpbl-logs-v1`：座位、吃喝、周邊、趣事、一句話，全部選填。取消勾選只會隱藏明細，重新勾選就回來。
+- **比賽當天就能勾選**：還沒有賽果的場次會以「等賽果」存在 `unknownPicks`，不列入戰績；賽果更新後自動開始計算。
+- **今天的比賽**：當天有賽程時，首頁與記錄頁最上方會出現「我在現場」，按一下就勾選並打開明細（`LOGBOOK.paintToday`）。
+- 球季進行中，我的球季、累計明細和回顧圖都會標「截至 MM/DD」；`seasons.json` 的 `status` 改成 `final` 後才稱為「年度總明細」。
+- 收據必須印上「非統一發票」，不得加入統編、發票字軌或可掃描的條碼。
+- 同步以「每場」為單位，較新的那一邊覆蓋；`cpbl-member` 的 `logs` 記住雲端已有的版本。
+- 新增選項可直接改 `log-options.json`；已使用的 `id` 不可改名或刪除，否則舊明細會消失。
+
+### 5.1.6 AI 助理連接（測試中）
+
+- 後端開關：`wrangler.jsonc` 的 `ASSISTANTS_ENABLED`，且會員功能要開啟。網址是 `/mcp`。
+- 工具：`find_games`、`get_my_games`、`log_game`、`remove_game`、`get_season_receipt`。工具不得回傳 Email、登入方式或會員編號，也不得提供刪除帳號。
+- 只允許 `ALLOWED_HOSTS`（Claude、ChatGPT）和本機程式連接。要支援新的 App 就改這一份清單。
+- 存取權杖 1 小時、更新權杖 90 天並每次輪替；資料庫只存雜湊。會員可在帳號頁中斷。
+- 測試：`tests/logs.test.mjs`、`tests/assistants.test.mjs`。改登入、權杖或工具前必須先加測試。
 
 ### 5.2 統計定義
 
@@ -232,7 +256,7 @@ git add src docs && git commit -m "Short imperative summary" && git push
 - [ ] 淺色、深色模式都可讀
 - [ ] console 無錯誤；網路面板無 4xx/5xx
 - [ ] 主要流程：介紹 → 選賽（月曆／周曆／列表都試）→ 勾選 → 戰績 → 切換版面 → 上傳照片 → 下載回顧圖
-- [ ] 台灣大賽：逐場／系列賽照片各自上傳、取景、重開編輯與下載；預測時間窗、鎖定、`dataReady` 後對答案；社群保持停用
+- [ ] 台灣大賽：逐場／系列賽照片各自上傳、取景、重開編輯與下載；預測時間窗、鎖定、`dataReady` 後對答案
 - [ ] 改統計邏輯時，用 Python 對 `src/games.json` 獨立重算一次並比對頁面數字
 - [ ] GA：正式網址加 `?ga_debug=1`，在 GA4 → DebugView 確認事件
 
@@ -295,6 +319,8 @@ git add src docs && git commit -m "Short imperative summary" && git push
 | `share_save` | 儲存／分享回顧圖 | `method`（download / native_share / claude_downloads） |
 | `ts_card_save` | 儲存／分享台灣大賽圖卡 | `card`（prediction / answer / series / game-summary / fan-pick）、`method`（download / native_share / cancelled） |
 | `ts_answer_reveal` | 賽後結算面板揭曉 | `game_no`、`hits`（0–5） |
+| `log_open` / `log_update` | 開啟／修改看球明細 | `source`, `game_no`, `season`／`food`, `goods`, `moments`（數量）, `has_price` |
+| `receipt_open` / `receipt_save` | 印出／儲存收據 | `kind`（game / season）, `method` |
 | `theme_toggle` | 深淺色 | `theme` |
 
 已建立的事件範圍自訂維度：`filter_type`、`filter_value`、`view`、`method`、`cta_location`。
@@ -310,7 +336,7 @@ git add src docs && git commit -m "Short imperative summary" && git push
 - 範例照片中可見球員與贊助商標誌（現場自拍）；啦啦隊員特寫因肖像權風險**未使用**。
 - 季後挑戰賽完賽資料放在 `src/postseason.json`；單場獎項以官方 PDF 的 `wp`、`lp`、`sv`、`mvp` 為準，另有可靠來源時可補選填的 `rbi`。台灣大賽賽程放在 `src/taiwan-series.json`；未完賽維持 `dataReady: false` 且不得填入測試比分，正式賽果欄位補齊後才改為 `true`。
 - **預測時間窗**：逐場預測在各場 `startsAt` 當下關閉；系列賽比分預測在 G1 `startsAt` 當下關閉。前端狀態只負責顯示，Worker 必須用同一規則再次驗證。
-- **社群功能暫停中**：前端只顯示「即將上線」，`worker/index.js` 的 `COMMUNITY_FEATURE_ENABLED` 維持 `false`，公開作品、Threads 投稿與管理 API 都回傳 `503 community_coming_soon`。確認資料寫入與審核流程穩定前，不要開啟。
+- **社群已決定不做**：前端已移除，`worker/index.js` 的 `COMMUNITY_FEATURE_ENABLED` 維持 `false`，公開作品、Threads 投稿與管理 API 都回傳 `503 community_coming_soon`。不要重新開啟。
 
 ---
 
@@ -341,7 +367,7 @@ git add src docs && git commit -m "Short imperative summary" && git push
 
 ### 中期（季後賽～下季開打前）
 - [ ] 隨賽程補齊台灣大賽完賽資料並驗證逐場對答案
-- [ ] 社群投稿／審核流程完成資料寫入、嵌入與濫用防護測試後，再由維護者決定是否開放
+- [x] 社群：2027-01 決定不做，已從網站移除
 - [ ] ibon 適用的列印海報版型、尺寸與實際列印驗證；不得直接放大 9:16 手機圖卡
 - [ ] 應援捐款：先確認金流、費率、隱私及法律責任，再決定實作方式
 - [x] 多賽季架構（2026-12 完成，見 §5.1.1）：資料改為 `src/games-2027.json` 等，localStorage key 依年份分開，網址或選單切換賽季

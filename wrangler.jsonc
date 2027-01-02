@@ -7,7 +7,7 @@
     "directory": "./docs",
     "binding": "ASSETS",
     "not_found_handling": "single-page-application",
-    "run_worker_first": ["/api/*", "/admin*"]
+    "run_worker_first": ["/api/*", "/admin*", "/mcp", "/oauth/*", "/.well-known/oauth-*"]
   },
   "d1_databases": [
     {
@@ -24,6 +24,8 @@
     "ENVIRONMENT": "staging",
     // Accounts also need the MEMBER_SECRET secret and at least one login method.
     "MEMBERS_ENABLED": "true",
+    // Members' own AI assistants at /mcp (worker/assistants.js).
+    "ASSISTANTS_ENABLED": "true",
     "EMAIL_FROM": "login@mybaseballgame.com",
     "EMAIL_DAILY_LIMIT": "50",
     "POLL_MIN_SAMPLE": "1"
@@ -42,6 +44,7 @@
       "vars": {
         "ENVIRONMENT": "production",
         "MEMBERS_ENABLED": "false",
+        "ASSISTANTS_ENABLED": "false",
         "EMAIL_FROM": "login@mybaseballgame.com",
         "EMAIL_DAILY_LIMIT": "200",
         "POLL_MIN_SAMPLE": "1"

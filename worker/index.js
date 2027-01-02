@@ -1,6 +1,7 @@
 import taiwanSeriesGames from "../src/taiwan-series.json" with { type: "json" };
 import taiwanSeriesRosters from "../src/taiwan-series-rosters.json" with { type: "json" };
 import { handleMembers, isMemberPath } from "./members.js";
+import { handleAssistants, isAssistantPath } from "./assistants.js";
 
 const JSON_HEADERS = {
   "content-type": "application/json; charset=utf-8",
@@ -532,6 +533,14 @@ export default {
       const headers = new Headers(response.headers);
       headers.set("cache-control", "private, no-store");
       return new Response(response.body, { status: response.status, statusText: response.statusText, headers });
+    }
+    if (isAssistantPath(url.pathname)) {
+      try {
+        return await handleAssistants(request, env, { json, apiError, readJson });
+      } catch (error) {
+        console.error("Assistant request failed", error);
+        return apiError("server_error", 500);
+      }
     }
     if (url.pathname.startsWith("/api/")) {
       try {

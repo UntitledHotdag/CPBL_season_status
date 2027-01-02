@@ -71,7 +71,7 @@
     display:flex;align-items:center;gap:16px;flex-wrap:wrap;
     padding-bottom:20px;border-bottom:1px solid var(--rule);margin-bottom:20px;
   }
-  .brand{font-family:"Manrope",sans-serif;font-weight:800;font-size:18px;letter-spacing:.02em;display:flex;align-items:baseline;gap:10px}
+  .brand{color:inherit;text-decoration:none;padding:9px 0;font-family:"Manrope",sans-serif;font-weight:800;font-size:18px;letter-spacing:.02em;display:flex;align-items:baseline;gap:10px}
   .brand-year{color:var(--muted);font-weight:500;font-size:13px;letter-spacing:.08em}
   .brand-sub{margin-left:12px;font-weight:500;font-size:13px;color:var(--ink-dim)}
   .site-nav{display:flex;align-items:center;gap:4px;margin-left:auto}
@@ -691,7 +691,7 @@
     border:1px solid var(--rule);background:var(--panel);color:var(--muted);font-size:10px;font-weight:700;letter-spacing:.1em;
   }
   .ts-hero{min-height:calc(100svh - 110px);display:grid;grid-template-columns:1fr .9fr;gap:64px;align-items:center;padding:64px 0 72px;border-bottom:1px solid var(--rule)}
-  .ts-copy h1,.community-hero h1{font-size:clamp(38px,6vw,66px);line-height:1.12;letter-spacing:-.02em;margin-top:18px;text-wrap:balance}
+  .ts-copy h1{font-size:clamp(38px,6vw,66px);line-height:1.12;letter-spacing:-.02em;margin-top:18px;text-wrap:balance}
   .ts-copy>p{max-width:35em;margin-top:20px;color:var(--ink-dim);font-size:16px;line-height:1.8}
   .ts-promises{display:flex;gap:8px;flex-wrap:wrap;margin:26px 0}
   .ts-promises span{padding:7px 11px;border-radius:99px;background:var(--panel);border:1px solid var(--rule);font-size:11px;font-weight:700;color:var(--ink-dim)}
@@ -851,15 +851,6 @@
   .next-path span{font-size:11px;color:var(--accent);font-weight:700;letter-spacing:.1em}.next-path h2{font-size:24px;margin-top:5px}
 
   /* Community */
-  .community-hero{display:grid;grid-template-columns:1fr 1fr;gap:60px;align-items:end;padding:70px 0 48px;border-bottom:1px solid var(--rule)}
-  .community-intro{padding-bottom:7px}.community-intro p{max-width:34em;font-size:15px;line-height:1.8;color:var(--ink-dim)}
-  .community-intro .btn-ghost{margin-top:22px}
-  .community-tools{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:24px 0 18px}
-  .community-tools>span{font-size:10px;color:var(--muted);white-space:nowrap}
-  .community-filters{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}.community-filters::-webkit-scrollbar{display:none}
-  .community-filters button{flex-shrink:0;min-height:36px;padding:6px 12px;border:1px solid var(--rule);border-radius:99px;background:var(--panel);font-size:11px;font-weight:700;color:var(--ink-dim)}
-  .community-filters button[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--ground)}
-  .community-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:34px 18px;padding-bottom:62px}
   .community-card{min-width:0;padding-top:14px;border-top:1px solid var(--rule)}
   .community-embed{min-height:190px;overflow:hidden;border-radius:10px;background:var(--panel)}
   .community-embed blockquote{max-width:100%!important;min-width:0!important;margin:0!important}
@@ -868,20 +859,6 @@
   .community-card small{font-size:8.5px;color:var(--accent);font-weight:700;line-height:1.4}.community-card b{font-size:13px;line-height:1.45}.community-card span{font-size:10px;color:var(--muted)}
   .community-card a{flex-shrink:0;color:var(--ink-dim);font-size:10px;font-weight:700;text-underline-offset:3px}
   .community-empty{padding:50px 20px;text-align:center;color:var(--muted);border-top:1px solid var(--rule);border-bottom:1px solid var(--rule)}
-  .community-how{display:grid;grid-template-columns:1.1fr .9fr;gap:48px;align-items:start;padding:72px 0;border-top:1px solid var(--rule)}
-  .community-how h2{font-size:clamp(28px,4vw,42px);margin-top:10px}.community-how p{max-width:38em;margin-top:14px;font-size:14px;line-height:1.8;color:var(--ink-dim)}
-  .community-how ol{list-style:none;border-top:1px solid var(--rule)}
-  .community-how li{display:grid;grid-template-columns:34px 1fr;gap:12px;padding:15px 0;border-bottom:1px solid var(--rule);font-size:13px;color:var(--ink-dim)}
-  .community-how li b{font-family:"Manrope",sans-serif;color:var(--accent);font-size:11px}
-  .community-submit{display:flex;flex-direction:column;gap:13px;padding-top:4px}
-  .community-submit label{display:flex;flex-direction:column;gap:7px;color:var(--muted);font-size:10px;font-weight:700;letter-spacing:.06em}
-  .community-submit input[type="url"],.community-submit select{width:100%;min-height:48px;padding:0 13px;border:1px solid var(--rule);border-radius:9px;background:var(--panel);color:var(--ink);font-size:12px;font-weight:600;letter-spacing:0}
-  .community-submit .community-agree{display:grid;grid-template-columns:18px 1fr;gap:8px;align-items:start;color:var(--ink-dim);font-size:11px;font-weight:500;letter-spacing:0;line-height:1.6}
-  .community-agree input{margin-top:3px;accent-color:var(--accent-fill)}
-  .community-submit .cta{align-self:flex-start}
-  .community-submit-status{min-height:20px;color:var(--accent);font-size:11px;line-height:1.65}
-  .community-coming-hero{min-height:calc(100svh - 210px);align-items:center}
-  .community-coming-hero .community-intro{padding-bottom:0}
 
   /* Admin moderation */
   html.admin-mode .site-nav{display:none}
@@ -925,14 +902,11 @@
     .fd-photo img{width:40vw}
     .fd-recap-img{width:42vw}
     .feature-demo{gap:10px}
-    .ts-hero,.community-hero,.ts-poll{grid-template-columns:1fr;gap:38px}
+    .ts-hero,.ts-poll{grid-template-columns:1fr;gap:38px}
     .ts-hero{padding-top:44px}.ts-flow{width:min(92vw,500px)}
     .series-games{grid-template-columns:repeat(4,minmax(0,1fr))}
     .builder-layout,.prediction-layout{grid-template-columns:1fr;gap:24px}
     .series-score-options{grid-template-columns:repeat(4,minmax(0,1fr))}
-    .community-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
-    .community-how{grid-template-columns:1fr;gap:30px}.community-how .cta{grid-column:1}
-    .community-coming-hero{min-height:auto;padding-bottom:54px}
     .admin-grid{grid-template-columns:1fr}
   }
   @media (max-width:640px){
@@ -957,7 +931,7 @@
     .fact + .fact{padding-left:12px}
     .legal{grid-template-columns:1fr}
     .ts-hero{min-height:auto;padding:34px 0 46px}
-    .ts-copy h1,.community-hero h1{font-size:38px}
+    .ts-copy h1{font-size:38px}
     .ts-flow{width:100%;gap:8px;padding:30px 10px 10px}.ts-flow-before{--r:-3deg;--y:-14px}.ts-flow-after{--r:2deg;--y:16px}.ts-flow-arrow{font-size:9px}.ts-flow-arrow i{font-size:22px}.ts-flow-card figcaption{font-size:10px;gap:5px}.ts-flow-card figcaption b{font-size:10px;padding:2px 6px}
     .series-picker,.series-builder{padding:50px 0}
     .series-section-head{display:block;margin-bottom:22px}.series-section-head>p{text-align:left;margin-top:10px}
@@ -970,12 +944,6 @@
     .series-score-options{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
     .builder-controls{padding-top:0}.output-set{gap:7px}.output-set figure>.output-placeholder{padding:10px;border-radius:8px}.output-set b{font-size:12px}.output-set figcaption{font-size:8.5px}
     .next-path{align-items:flex-start;flex-direction:column;padding:42px 0}.next-path h2{font-size:20px}
-    .community-hero{padding:40px 0 34px;gap:24px}
-    .community-coming-hero{min-height:auto;padding-bottom:54px}
-    .community-tools{display:block}.community-tools>span{display:block;margin-top:12px}
-    .community-filters{margin-inline:-14px;padding-inline:14px}
-    .community-grid{grid-template-columns:1fr;gap:22px}
-    .community-how{padding:50px 0}.community-how .cta{width:100%;justify-content:center}
     .admin-shell{padding:38px 0 60px}.admin-hero{display:block}.admin-session{justify-content:flex-start;margin-top:22px}
     .admin-toolbar{align-items:flex-start}.admin-tabs{margin-left:-14px;padding-left:14px}.admin-refresh{padding-top:10px}
   }
@@ -994,7 +962,7 @@
     .top .right{margin-left:auto!important}
     .site-nav{order:3;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);width:100%;min-width:0;margin:0;padding:2px 0 0;gap:0;overflow:visible;border-top:1px solid var(--rule)}
     .site-nav::-webkit-scrollbar{display:none}
-    .site-nav a{justify-content:center;min-width:0;padding-inline:4px;font-size:12px}
+    .site-nav a{justify-content:center;min-width:0;padding-inline:4px;font-size:14px}
     .tabs{flex:1}
     .tab{flex:1;justify-content:center}
     .controls{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-inline:-14px;padding-inline:14px}
@@ -1061,6 +1029,7 @@
     *{transition:none!important}
     .champion-confetti i{top:var(--rest);opacity:.72;animation:none;transform:rotate(var(--rot))}
   }
+/*__LOGBOOK_CSS__*/
 /*__MEMBERS_CSS__*/
 </style>
 
@@ -1073,12 +1042,11 @@
 </svg>
 <div class="app">
   <header class="top">
-    <div class="brand">CPBL <span class="brand-year">/ <span data-season-year>2026</span></span></div>
+    <a class="brand" href="#intro" aria-label="CPBL 進場戰績，回首頁">CPBL <span class="brand-year">/ <span data-season-year>2026</span></span></a>
     <nav class="site-nav" aria-label="主要導覽">
-      <a href="#intro" data-nav="intro">首頁</a>
-      <a href="#pick" data-nav="season">我的球季</a>
+      <a href="#pick" data-nav="record">記錄</a>
+      <a href="#result" data-nav="season">我的球季</a>
       <!--TS_ZONE_BEGIN--><a href="#taiwan-series" data-nav="taiwan-series">台灣大賽</a><!--TS_ZONE_END-->
-      <a href="#community" data-nav="community">社群</a>
       <a href="#account" data-nav="account" data-members-only hidden>會員</a>
     </nav>
     <div class="right" style="width:auto;margin-left:auto">
@@ -1092,12 +1060,13 @@
   <!-- ==================== Intro (3 screens) ==================== -->
   <div id="view-intro" class="view">
     <section class="screen first">
+      <div data-today hidden></div>
       <aside class="opener" id="opener" aria-label="職棒 38 年開幕倒數" hidden></aside>
       <div class="hero-grid">
         <div>
           <div class="intro-eyebrow">CPBL <span data-intro-year>2026</span> · My Baseball Season</div>
-          <h1 class="hero-title">你這個賽季，<br><em>進場看了幾場球？</em></h1>
-          <p class="hero-lede">勾選你在 <span data-intro-year>2026</span> 年親自進場看過的比賽，看看支持的球隊在你面前打出什麼成績，再放上照片做成一張賽季回顧圖。</p>
+          <h1 class="hero-title" data-logbook-copy="把你看過的每一場，<br><em>都記下來。</em>">你這個賽季，<br><em>進場看了幾場球？</em></h1>
+          <p class="hero-lede" data-logbook-copy="坐在哪裡、吃了什麼、買了什麼、遇到什麼事，進場當天點幾下就好。之後隨時回來看，這一年到目前為止的戰績和回憶都在。">勾選你在 <span data-intro-year>2026</span> 年親自進場看過的比賽，看看支持的球隊在你面前打出什麼成績，再放上照片做成一張賽季回顧圖。</p>
           <div class="hero-ctas" id="hero-ctas"></div>
           <!--TS_ZONE_BEGIN-->
           <div class="playoff-update" aria-label="台灣大賽專區">
@@ -1142,25 +1111,25 @@
     <section class="screen" id="how">
       <div class="screen-head">
         <div class="intro-eyebrow">How it works</div>
-        <h2 class="screen-title">三個步驟，記錄你的 <span data-intro-year>2026</span> 賽季</h2>
+        <h2 class="screen-title" data-logbook-copy="先記下每一場，<br>再看你的這一年">三個步驟，記錄你的 <span data-intro-year>2026</span> 賽季</h2>
       </div>
       <div class="steps-grid">
         <div class="step">
           <span class="no">STEP 01</span>
-          <h3>勾選進場的比賽</h3>
-          <p>例行賽、季後挑戰賽與台灣大賽的完賽場次都依日期排好，可以切換年度，用月份、球隊、球場篩選，或直接搜尋場次、日期。</p>
+          <h3 data-logbook-copy="記下每一場">勾選進場的比賽</h3>
+          <p data-logbook-copy="比賽當天就能勾選，再點幾下記座位、吃喝、周邊和趣事。以前看過的比賽，也可以用日期、球隊或球場找出來補記。">例行賽、季後挑戰賽與台灣大賽的完賽場次都依日期排好，可以切換年度，用月份、球隊、球場篩選，或直接搜尋場次、日期。</p>
           <div class="demo" id="demo-card" aria-hidden="true"></div>
         </div>
         <div class="step">
           <span class="no">STEP 02</span>
-          <h3>選你支持的球隊</h3>
-          <p>看它在你進場時的勝率，跟全季勝率比高低，算出你的幸運指數。</p>
+          <h3 data-logbook-copy="看這一年到目前為止">選你支持的球隊</h3>
+          <p data-logbook-copy="選你支持的球隊，看它在你進場時的勝率和幸運指數；吃喝、周邊和花費也會一起累計。">看它在你進場時的勝率，跟全季勝率比高低，算出你的幸運指數。</p>
           <div class="demo" id="demo-rate" aria-hidden="true"></div>
         </div>
         <div class="step">
           <span class="no">STEP 03</span>
-          <h3>做成賽季回顧圖</h3>
-          <p>放上這季最喜歡的照片，下載一張專屬的賽季回顧圖，留作紀念或分享給朋友。</p>
+          <h3 data-logbook-copy="做成收據和回顧圖">做成賽季回顧圖</h3>
+          <p data-logbook-copy="每一場印一張看球收據；整季印一張總明細，再放上最喜歡的照片，做成賽季回顧圖。">放上這季最喜歡的照片，下載一張專屬的賽季回顧圖，留作紀念或分享給朋友。</p>
           <div class="demo" aria-hidden="true"><span class="demo-story" id="demo-story"><i></i><i></i><i style="width:55%"></i></span><span class="demo-soon">照片＋戰績<br>一張帶走</span></div>
         </div>
       </div>
@@ -1184,7 +1153,7 @@
         </div>
         <div class="legal-item">
           <div class="legal-k">免責聲明</div>
-          <p>本站為球迷自製的非官方網站，與中華職棒大聯盟及各球團無任何隸屬、授權或贊助關係。球隊名稱僅供辨識，標誌以英文字母與代表色自行設計，未使用任何官方商標或 Logo。統計結果僅供娛樂參考。首頁範例照片為站長於球場自行拍攝。<span data-members-copy="照片只存在你的裝置，本站不會蒐集或保存；勾選紀錄、名字與支持球隊只有在你登入會員後才會同步保存，詳見<a href='#privacy' style='text-decoration:underline'>會員條款與隱私權說明</a>；">你的勾選紀錄、名字與照片只存在你的裝置，本站不會蒐集或保存；</span>2026 台灣大賽的球迷預測活動已結束並停止收件，當時送出的匿名預測（不含名字與照片）僅保留作統計。社群功能目前尚未開放，不會接收或保存 Threads 貼文網址。本站使用 Google Analytics 以 Cookie 蒐集匿名的瀏覽與操作統計（例如頁面瀏覽、按鈕點擊），用來改善網站，不含可識別個人的資料。</p>
+          <p>本站為球迷自製的非官方網站，與中華職棒大聯盟及各球團無任何隸屬、授權或贊助關係。球隊名稱僅供辨識，標誌以英文字母與代表色自行設計，未使用任何官方商標或 Logo。統計結果僅供娛樂參考。首頁範例照片為站長於球場自行拍攝。<span data-members-copy="照片只存在你的裝置，本站不會蒐集或保存；勾選紀錄、名字與支持球隊只有在你登入會員後才會同步保存，詳見<a href='#privacy' style='text-decoration:underline'>會員條款與隱私權說明</a>；">你的勾選紀錄、名字與照片只存在你的裝置，本站不會蒐集或保存；</span>2026 台灣大賽的球迷預測活動已結束並停止收件，當時送出的匿名預測（不含名字與照片）僅保留作統計。本站使用 Google Analytics 以 Cookie 蒐集匿名的瀏覽與操作統計（例如頁面瀏覽、按鈕點擊），用來改善網站，不含可識別個人的資料。</p>
         </div>
       </div>
       <div class="hero-ctas" id="end-ctas" style="margin-top:0"></div>
@@ -1383,41 +1352,22 @@
 
     <div class="next-path">
       <div><span>完成圖卡之後</span><h2>分享到 Threads，也讓其他球迷看見。</h2></div>
-      <button class="btn-ghost" data-go="community">社群即將上線 →</button>
     </div>
     <p class="page-foot">台灣大賽賽程、開賽時間與賽果以 CPBL 官方公布內容為準</p>
   </section>
 
   <!--TS_ZONE_END-->
-  <!-- ==================== Community ==================== -->
-  <section id="view-community" class="view" hidden>
-    <div class="community-hero community-coming-hero">
-      <div>
-        <div class="intro-eyebrow">Community · Coming soon</div>
-        <span class="prototype-label">即將上線</span>
-        <h1>球迷社群，<br>正在準備中</h1>
-      </div>
-      <div class="community-intro">
-        <p>球迷作品分享與球隊分類正在準備中。功能上線後，你可以找到同隊球迷的作品，也能分享自己的觀賽回顧。</p>
-        <button class="btn-ghost" data-go="pick">先做一張賽季回顧圖 →</button>
-      </div>
-    </div>
-
-    <p class="page-foot">社群功能即將上線 · 你仍可照常勾選進場賽事、下載賽季回顧圖</p>
-  </section>
-
   <!-- ==================== Admin moderation ==================== -->
   <section id="view-admin" class="view" hidden>
     <div class="admin-shell">
       <header class="admin-hero">
         <div>
           <div class="intro-eyebrow">Private moderation</div>
-          <h1>社群功能即將上線</h1>
-          <p>投稿、作品讀取與審核操作目前全部暫停，待資料寫入與管理流程穩定後再重新開放。</p>
+          <h1>社群投稿（已停止）</h1>
+          <p>公開社群已決定不再推出，投稿、作品讀取與審核操作全部停用，資料表保留。</p>
         </div>
         <div class="admin-session">
           <span>登入帳號 <b id="admin-email">驗證中…</b></span>
-          <a href="/#community">查看社群</a>
           <a href="/cdn-cgi/access/logout">登出</a>
         </div>
       </header>
@@ -1441,6 +1391,8 @@
   <!-- ==================== Picker ==================== -->
   <section id="view-pick" class="view" hidden>
     <div class="season-switch" data-season-switch role="group" aria-label="選擇年度"></div>
+    <div data-today hidden></div>
+    <div class="rec-tabs" data-logbook-only data-rec-tabs hidden></div>
     <div class="season-pending" id="season-pending" hidden></div>
     <div class="season-note" id="season-note" role="note" hidden></div>
     <div class="filters" id="filters"></div>
@@ -1453,19 +1405,27 @@
     <div class="undo-toast" id="undo-toast" role="status" hidden>
       <span id="undo-msg">已清除</span><button id="undo-btn">復原</button>
     </div>
+    <div class="undo-toast" id="log-toast" role="status" hidden></div>
     <div class="footer-bar" id="pick-footer">
       <div class="picked-stats">
-        <span><b id="s-total">0</b>場已選</span>
+        <span><b id="s-total">0</b>場已選<span id="s-pending"></span></span>
         <button class="btn-ghost btn-clear" id="s-clear" hidden>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>清除所有
         </button>
       </div>
-      <button class="cta" id="go-result">看我的戰績 →</button>
+      <button class="cta" id="go-result">看我的球季 →</button>
     </div>
     <p class="page-foot">
       <span id="pick-source"></span> · 只計進場觀賽<br>
       球迷自製非官方網站，與 CPBL 及各球團無關 · <span data-members-copy="照片只存在這台裝置，紀錄登入後才會同步">紀錄與照片只存在這台裝置</span> · 使用 Google Analytics 匿名統計
     </p>
+  </section>
+
+  <!-- ==================== Game log (rendered by src/logbook.js) ==================== -->
+  <section id="view-log" class="view" hidden>
+    <div class="season-switch" data-season-switch role="group" aria-label="選擇年度"></div>
+    <div class="rec-tabs" data-logbook-only data-rec-tabs hidden></div>
+    <div id="log-body"></div>
   </section>
 
   <!-- ==================== Membership (rendered by src/members.js) ==================== -->
@@ -1475,7 +1435,9 @@
   <!-- ==================== Result (poster layout) ==================== -->
   <section id="view-result" class="view" hidden>
     <div class="season-switch" data-season-switch role="group" aria-label="選擇年度"></div>
-    <div class="poster-shell">
+    <div class="season-empty" id="season-empty" hidden></div>
+    <div class="season-asof" id="season-asof" hidden></div>
+    <div class="poster-shell" id="season-poster">
       <article class="poster">
         <div class="poster-banner" id="banner"></div>
         <div class="poster-head">
@@ -1496,6 +1458,7 @@
         </div>
         <div class="champion-note" id="champion-note" role="status" hidden></div>
         <div class="rate" id="rate" aria-live="polite"></div>
+        <section class="lg-season" id="lg-season" data-logbook-only aria-label="看球明細累計" hidden></section>
         <section class="recap-cta" aria-labelledby="recap-title">
       <div class="recap-thumb" id="recap-thumb" aria-hidden="true"></div>
       <div class="recap-body">
@@ -1516,9 +1479,9 @@
       </article>
     </div>
     <div class="mb-nudge" id="member-nudge" hidden></div>
-    <div class="footer-bar">
+    <div class="footer-bar" id="result-footer">
       <div class="picked-stats"><span><b id="r-total">0</b>場進場</span></div>
-      <button class="cta" id="go-pick">← 回到選擇賽事</button>
+      <button class="cta" id="go-pick">← 繼續記錄</button>
     </div>
   </section>
 </div>
@@ -1574,6 +1537,26 @@
   </div>
 </dialog>
 <!--TS_ZONE_END-->
+
+<!-- ==================== Game log editor + receipt ==================== -->
+<dialog class="editor lg-dlg" id="log-dlg" aria-labelledby="lg-title" data-mode="edit">
+  <div class="lg-top">
+    <div><h2 id="lg-title"></h2><p id="lg-sub"></p></div>
+    <button class="icon-btn" id="lg-close" aria-label="關閉"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  </div>
+  <div class="lg-edit"><form id="lg-form" autocomplete="off"></form><div class="lg-side" id="lg-paper"></div></div>
+  <div class="lg-bar"><div id="lg-total" role="status"></div><button class="cta" id="lg-print" type="button">印出收據</button></div>
+  <div class="lg-printed">
+    <div id="lg-picture"></div>
+    <div class="lg-acts">
+      <label class="lg-toggle" id="lg-money-row"><input type="checkbox" id="lg-money">顯示金額</label>
+      <button class="cta" id="lg-share" hidden>分享到 IG／其他 App</button>
+      <button class="cta" id="lg-save">儲存圖片</button>
+      <button class="btn-ghost" id="lg-back">回去修改</button>
+      <p id="lg-msg" aria-live="polite"></p>
+    </div>
+  </div>
+</dialog>
 
 <!-- ==================== 9:16 share image (Canvas 2D, device-only) ==================== -->
 <dialog class="editor share" id="share" aria-labelledby="sh-title">
@@ -1821,7 +1804,8 @@ function readAllPicks(){
 }
 const pickCount = year => year === season ? picks.size : readAllPicks().filter(p => p.year === year).length;
 let picks = new Set();
-let unknownPicks = [];   // saved ids this build has no game for; kept, never dropped silently
+let unknownPicks = [];   // saved ids without a finished game (checked in, result pending); kept, never dropped silently
+const isPicked = key => picks.has(key) || unknownPicks.includes(key);
 function loadPicks(){
   const mine = readAllPicks().filter(p => p.year === season).map(p => p.key);
   picks = new Set(mine.filter(k => BY_KEY.has(k)));
@@ -1956,7 +1940,7 @@ function slotPasses(s){
   else if (filt.month === "TS" && !g.ts) return false;
   else if (/^\d+$/.test(filt.month) && Number(s.date.slice(5, 7)) !== Number(filt.month)) return false;
   if (filt.venue && g.v !== filt.venue) return false;
-  if (filt.only && (s.kind === "postponed" || !picks.has(gameKey(g)))) return false;
+  if (filt.only && (s.kind === "postponed" || !isPicked(gameKey(g)))) return false;
   if (filt.q){
     const q = filt.q.toLowerCase();
     const hay = [gameKey(g), gameNoText(g), seriesName(g), g.ts ? "總冠軍賽 台灣大賽" : "", s.date, md(s.date), g.v || "", TEAMS[g.a].short, TEAMS[g.h].short, g.a, g.h].join(" ").toLowerCase();
@@ -1973,6 +1957,14 @@ function teamTag(team, lose, home){
 // Read-only card for a fixture that has not been played yet.
 function upcomingCard(g){
   const no = g.n ? pad3(g.n) : "";
+  // From game day on, "I'm here" works before the result is in; the pick waits in
+  // unknownPicks and starts counting by itself once the score is published.
+  if (LOGBOOK.canCheckIn(g)){
+    const key = gameKey(g);
+    return `<button class="card pending" data-key="${key}" aria-pressed="${isPicked(key)}" aria-label="${esc(`第 ${no} 場，${TEAMS[g.a].short} 對 ${TEAMS[g.h].short}，等賽果`)}">
+      <span class="card-no">${no}</span>${teamTag(g.a, false, false)}<span class="card-score">VS</span>${teamTag(g.h, false, true)}
+      <span class="card-venue">${esc(g.v || "")}</span><span class="card-tag">等賽果</span></button>`;
+  }
   return `<div class="card stub upcoming" role="note" aria-label="${esc(`${md(g.d)} ${TEAMS[g.a].short} 對 ${TEAMS[g.h].short}，待開打`)}">
     <span class="card-no">${no}</span>${teamTag(g.a, false, false)}
     <span class="card-score">VS</span>${teamTag(g.h, false, true)}
@@ -2056,11 +2048,13 @@ document.getElementById("game-list").addEventListener("click", e => {
   const b = e.target.closest("button.card[data-key]");
   if (!b) return;
   const key = b.dataset.key;
-  const adding = !picks.has(key);
-  if (adding) picks.add(key); else picks.delete(key);
+  const adding = !isPicked(key);
+  if (!BY_KEY.has(key)) unknownPicks = adding ? [...unknownPicks, key] : unknownPicks.filter(k => k !== key);
+  else if (adding) picks.add(key); else picks.delete(key);
   savePicks();
+  LOGBOOK.offer(key, adding);
   track(adding ? "game_pick" : "game_unpick", {game_no: key, season, picks_total: picks.size});
-  document.querySelectorAll(`button.card[data-key="${key}"]`).forEach(el => el.setAttribute("aria-pressed", picks.has(key)));
+  document.querySelectorAll(`button.card[data-key="${key}"]`).forEach(el => el.setAttribute("aria-pressed", isPicked(key)));
   if (pickView === "month") refreshMonthMarks(); else updateCount();
 });
 
@@ -2099,11 +2093,11 @@ function calNav(label, sub, prevOk, nextOk){
 }
 function countLine(slots){
   const games = new Set(slots.filter(s => s.kind !== "postponed").map(s => gameKey(s.g)));
-  const picked = [...games].filter(key => picks.has(key)).length;
+  const picked = [...games].filter(isPicked).length;
   return `${games.size} 場${picked ? ` · <em>已選 ${picked} 場</em>` : ""}`;
 }
 function miniGame(s){
-  const g = s.g, on = s.kind !== "postponed" && picks.has(gameKey(g));
+  const g = s.g, on = s.kind !== "postponed" && isPicked(gameKey(g));
   const aW = g.as > g.hs, hW = g.hs > g.as, stub = s.kind === "postponed";
   return `<span class="mg ${on ? "on" : ""} ${stub ? "stub" : ""}">${badge(g.a, stub || (!aW && !hW ? false : !aW), "xxs")}${badge(g.h, stub || (!aW && !hW ? false : !hW), "xxs")}</span>`;
 }
@@ -2117,7 +2111,7 @@ function renderMonth(){
   const lead = (new Date(first + "T00:00:00Z").getUTCDay() + 6) % 7;
   const monthSlots = Object.keys(by).filter(d => monthOf(d) === calMonth).flatMap(d => by[d]);
   if (monthOf(calDay) !== calMonth || !by[calDay]){
-    const withPick = Object.keys(by).sort().find(d => monthOf(d) === calMonth && by[d].some(s => picks.has(gameKey(s.g))));
+    const withPick = Object.keys(by).sort().find(d => monthOf(d) === calMonth && by[d].some(s => isPicked(gameKey(s.g))));
     calDay = withPick || Object.keys(by).sort().find(d => monthOf(d) === calMonth) || first;
   }
   let cells = "";
@@ -2125,7 +2119,7 @@ function renderMonth(){
   for (let d = 1; d <= days; d++){
     const iso = `${season}-${String(calMonth).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
     const list = by[iso] || [];
-    const has = list.length > 0, pickedHere = list.some(s => s.kind !== "postponed" && picks.has(gameKey(s.g)));
+    const has = list.length > 0, pickedHere = list.some(s => s.kind !== "postponed" && isPicked(gameKey(s.g)));
     cells += has
       ? `<button class="cd ${pickedHere ? "picked" : ""} ${iso === calDay ? "sel" : ""}" data-day="${iso}" aria-pressed="${iso === calDay}" aria-label="${calMonth}月${d}日，${list.length} 場">
           <span class="cd-n">${d}</span><span class="cd-g">${list.map(miniGame).join("")}</span></button>`
@@ -2147,7 +2141,7 @@ function refreshMonthMarks(){
   const by = slotsByDate();
   document.querySelectorAll(".cd[data-day]").forEach(c => {
     const list = by[c.dataset.day] || [];
-    c.classList.toggle("picked", list.some(s => s.kind !== "postponed" && picks.has(gameKey(s.g))));
+    c.classList.toggle("picked", list.some(s => s.kind !== "postponed" && isPicked(gameKey(s.g))));
     c.querySelector(".cd-g").innerHTML = list.map(miniGame).join("");
   });
   const t = document.querySelector(".cal-title span");
@@ -2212,7 +2206,8 @@ document.getElementById("game-list").addEventListener("click", e => {
 function updateCount(){
   const n = picks.size;
   document.getElementById("s-total").textContent = n;
-  document.getElementById("s-clear").hidden = n === 0;
+  document.getElementById("s-pending").textContent = unknownPicks.length ? `${unknownPicks.length} 場等賽果` : "";
+  document.getElementById("s-clear").hidden = n + unknownPicks.length === 0;
   document.getElementById("go-result").disabled = n === 0;
   renderSeasonSwitch();
   // per-month picked counts in the month headers
@@ -2227,8 +2222,8 @@ function updateCount(){
 // Clear all picks at once; an undo toast replaces a blocking confirm() dialog.
 let undoPicks = null, undoTimer = 0;
 document.getElementById("s-clear").onclick = () => {
-  if (!picks.size) return;
-  undoPicks = [...picks]; unknownPicks = [];
+  if (!picks.size && !unknownPicks.length) return;
+  undoPicks = [...picks, ...unknownPicks]; unknownPicks = []; document.getElementById("log-toast").hidden = true;
   track("picks_clear", {picks_total: picks.size});
   picks.clear(); savePicks(); renderList();
   const t = document.getElementById("undo-toast");
@@ -2239,7 +2234,7 @@ document.getElementById("s-clear").onclick = () => {
 };
 document.getElementById("undo-btn").onclick = () => {
   if (!undoPicks) return;
-  undoPicks.forEach(n => picks.add(n));
+  undoPicks.forEach(n => BY_KEY.has(n) ? picks.add(n) : unknownPicks.push(n));
   track("picks_clear_undo", {picks_total: undoPicks.length});
   undoPicks = null; savePicks(); renderList();
   document.getElementById("undo-toast").hidden = true;
@@ -2417,7 +2412,17 @@ function playoffGameCell(g, team){
 
 function renderResult(){
   const allPicks = picked();
-  if (!allPicks.length){ go("pick"); return; }
+  renderSeasonSwitch();
+  const none = !allPicks.length, emptyEl = document.getElementById("season-empty"), asof = document.getElementById("season-asof");
+  ["season-poster", "result-footer"].forEach(id => document.getElementById(id).hidden = none);
+  emptyEl.hidden = !none; asof.hidden = none || SEASON_DONE;
+  if (none){
+    const wait = unknownPicks.length;
+    document.getElementById("member-nudge").hidden = true;
+    emptyEl.innerHTML = `<h1>我的 ${season} 球季</h1><p>${wait ? `你已經記下 ${wait} 場，賽果更新後，這裡就會開始算你的戰績。` : seasonHasResults(season) ? "先記下你進場看過的比賽，這裡就會算出你的戰績。" : `${season} 球季還沒開打。開始進場後，這裡會隨時算出到目前為止的戰績。`}</p><button class="cta" data-go="pick">${wait ? "繼續記錄" : "去記錄比賽"} →</button>`;
+    return;
+  }
+  asof.textContent = `截至 ${taipeiDate(siteNow()).slice(5).replace("-", "/")}，你進場 ${allPicks.length} 場${unknownPicks.length ? `，另有 ${unknownPicks.length} 場等賽果` : ""}。球季還在進行，數字會跟著你的紀錄更新。`;
   const regular = allPicks.filter(g => !g.ps), postseason = allPicks.filter(isChallenge), taiwan = allPicks.filter(g => g.ts);
   const view = currentView(), team = view.team, postseasonMode = view.postseason;
   const SM = postseasonMode ? SERIES_META[view.series] : null;
@@ -2426,7 +2431,7 @@ function renderResult(){
   // the series layout only celebrates a clinch inside that series (Taiwan Series)
   const champion = championshipMoment(postseasonMode ? (view.series === "taiwan" ? seriesGames : []) : allPicks, team);
   document.getElementById("r-total").textContent = all.length;
-  renderSeasonSwitch();
+  LOGBOOK.renderSeason();
   const venues = new Set(all.map(g => g.v)).size;
 
   // Banner
@@ -2666,6 +2671,7 @@ document.querySelectorAll("[data-season-switch]").forEach(el => el.addEventListe
   const y = scrollY;
   if (!document.getElementById("view-result").hidden && picks.size) renderResult();
   else if (!document.getElementById("view-pick").hidden) renderPick();
+  else if (!document.getElementById("view-log").hidden) LOGBOOK.render();
   else return go("pick");
   renderSeasonSwitch();
   scrollTo({top:y});
@@ -2682,7 +2688,7 @@ function renderPick(){
   document.getElementById("season-pending").hidden = !empty;
   const note = document.getElementById("season-note");
   note.hidden = !waiting;
-  note.textContent = waiting ? `${season} 球季還沒開打，先看賽程；比賽結束、賽果更新後就能勾選。` : "";
+  note.textContent = waiting ? LOGBOOK.on ? `${season} 還沒有賽果。比賽當天就能勾選進場、記看球明細，賽果更新後會自動補上比分。` : `${season} 球季還沒開打，先看賽程；比賽結束、賽果更新後就能勾選。` : "";
   if (empty){ renderPending(); renderSeasonSwitch(); return; }
   buildFilters(); renderList();
 }
@@ -2735,7 +2741,7 @@ function renderOpener(){
   const two = n => String(n).padStart(2, "0");
   const tiles = (n, unit) => `<span class="op-num">${String(n).split("").map(d => `<i>${d}</i>`).join("")}</span><span class="op-unit">${unit}</span>`;
   let clock, title = `職棒 ${conf.cpblYear} 年開幕倒數`, cta = "看 2027 賽程";
-  if (played){ title = `職棒 ${conf.cpblYear} 年進行中`; clock = tiles(played, "場完賽"); cta = "勾選我的 2027"; }
+  if (played){ title = `職棒 ${conf.cpblYear} 年進行中`; clock = tiles(played, "場完賽"); cta = "記錄我的 2027"; }
   else if (left > 0){
     const t = Math.floor(left / 1000);
     clock = tiles(Math.floor(t / 86400), "天") + `<span class="op-hms">${two(Math.floor(t / 3600) % 24)}:${two(Math.floor(t / 60) % 60)}:${two(t % 60)}</span>`;
@@ -2745,10 +2751,10 @@ function renderOpener(){
   const when = o.startsAt ? `${o.startsAt.slice(11, 16)} 開打` : "";
   el.innerHTML = `
     <div class="op-clock"><div class="op-title">${title}</div><div class="op-row" role="timer">${clock}</div></div>
-    <div class="op-game">
+    ${played ? "" : `<div class="op-game">
       <div class="op-teams">${badge(o.away, false, "md")}<b>${esc(TEAMS[o.away].short)}</b><span>@</span><b>${esc(TEAMS[o.home].short)}</b>${badge(o.home, false, "md")}</div>
       <div class="op-meta">開幕戰 ${o.date.replace(/-/g, "/")}（${dow(o.date)}）${when}<br>${esc(o.venue || o.venueNote || "")}</div>
-    </div>
+    </div>`}
     <button class="btn-ghost" data-go="pick" data-season="${OPENER_YEAR}">${cta} →</button>`;
   // tick each second with a known start time, otherwise just catch midnight
   if (!played && days >= 0) openerTimer = setTimeout(() => { if (!document.getElementById("view-intro").hidden) renderOpener(); }, left > 0 ? 1000 : 60000);
@@ -2763,8 +2769,9 @@ function renderIntro(){
   const n = pickCount(introSeason());
   document.querySelectorAll("[data-intro-year]").forEach(el => el.textContent = introSeason());
   renderOpener();
-  const season = `<button class="cta" data-go="pick">${n ? "繼續勾選我的球季" : `開始回顧我的 ${introSeason()} 球季`} →</button>`;
+  const season = LOGBOOK.on ? `<button class="cta" data-go="pick">${n ? "繼續記錄" : "開始記錄我看過的比賽"} →</button>${n ? `<button class="btn-ghost" data-go="result">看我的球季</button>` : ""}` : `<button class="cta" data-go="pick">${n ? "繼續勾選我的球季" : `開始回顧我的 ${introSeason()} 球季`} →</button>`;
   document.getElementById("hero-ctas").innerHTML = season;
+  LOGBOOK.paintToday();
   document.getElementById("end-ctas").innerHTML = `<button class="cta" data-go="pick">${n ? "繼續勾選進場賽事" : "開始勾選進場賽事"} →</button>`;
   /*TS_ZONE_BEGIN*/
   const nextOpen = TAIWAN_SERIES_GAMES.find(g => tsGamePhase(g) === "open");
@@ -2804,10 +2811,11 @@ document.getElementById("view-intro").addEventListener("click", e => {
   const b = e.target.closest("[data-go]");
   if (!b) return;
   // hero buttons open the season they name; the countdown opens 2027
-  if (b.dataset.go === "pick") setSeason(Number(b.dataset.season) || introSeason());
+  if (b.dataset.go === "pick" || b.dataset.go === "result") setSeason(Number(b.dataset.season) || introSeason());
   track("cta_click", {cta_location: b.closest("#opener") ? "intro_opener" : b.closest("#end-ctas") ? "intro_end" : b.closest(".playoff-update") ? "intro_taiwan_series" : "intro_hero", cta_target: b.dataset.go, picks_total: picks.size});
   go(b.dataset.go);
 });
+document.getElementById("season-empty").addEventListener("click", e => { if (e.target.closest("[data-go]")) go("pick"); });
 document.getElementById("scroll-hint").onclick = () =>
   document.getElementById("how").scrollIntoView({behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"});
 
@@ -3131,7 +3139,7 @@ async function drawShare(m, ph){
   const textAll = [m.label, m.title, m.rec, m.luck, m.name, m.stripLabel || "", ...m.cmp.map(c => c.t),
     ...m.cells.flatMap(c => [c[1], c[2]]), ...(m.extraLines || []),
     ...(m.postGames || []).flatMap(g => [g.wp, g.lp, g.sv, g.rbi, g.mvp, g.v].filter(Boolean)),
-    `非官方網站只計進場觀賽戰績 MY ${season} SEASON`].join("");
+    `非官方網站只計進場觀賽戰績截至 MY ${season} SEASON`].join("");
   await loadFontsFor(textAll);
 
   const c = document.createElement("canvas"); c.width = SW; c.height = SH;
@@ -3177,7 +3185,7 @@ async function drawShare(m, ph){
   const cw = ctx.measureText("CPBL").width;
   ctx.fillStyle = dim; ctx.font = `600 32px ${F_NUM}`; spacing(ctx, 3); ctx.fillText(`/ ${season}`, L + cw + 16, 176);
   ctx.textAlign = "right"; ctx.fillStyle = m.acc.f; ctx.font = `700 24px ${F_NUM}`; spacing(ctx, 5);
-  ctx.fillText(`MY ${season} SEASON`, R, 150);
+  ctx.fillText(`MY ${season} SEASON${SEASON_DONE ? "" : ` · 截至 ${taipeiDate(siteNow()).slice(5).replace("-", "/")}`}`, R, 150);
   if (m.name){ ctx.fillStyle = white; ctx.font = `700 40px ${F_TC}`; spacing(ctx, 0); ctx.fillText(m.name, R, 202); }
   ctx.textAlign = "left";
 
@@ -4631,15 +4639,13 @@ if (TS_PREVIEW){
 }
 
 /*TS_ZONE_END*/
+// The public fan community was dropped in 2027-01; only the protected admin page
+// for the old submissions is left, and it stays read-only while this is false.
 const COMMUNITY_FEATURE_ENABLED=false;
 function loadThreadsEmbedScript(){
   const old=document.getElementById("threads-embed-script");if(old)old.remove();
   const script=document.createElement("script");script.id="threads-embed-script";script.src="https://www.threads.com/embed.js";script.async=true;document.body.appendChild(script);
 }
-function initCommunity(){}
-document.getElementById("view-community").addEventListener("click", e => {
-  const nav=e.target.closest("[data-go]");if(nav)go(nav.dataset.go);
-});
 
 // Admin moderation is served from /admin and protected by Cloudflare Access.
 const IS_ADMIN_PATH=location.pathname.replace(/\/+$/,"")==="/admin";
@@ -4705,6 +4711,8 @@ document.getElementById("view-admin").addEventListener("click",e=>{
 });
 document.getElementById("admin-refresh").addEventListener("click",()=>loadAdmin(adminActiveStatus));
 
+/*__LOGBOOK_JS__*/
+
 /*__MEMBERS_JS__*/
 
 // ================================================================
@@ -4714,16 +4722,17 @@ document.getElementById("admin-refresh").addEventListener("click",()=>loadAdmin(
 // TS_ZONE_OPEN = False in tools/build.py everything between the TS_ZONE markers
 // is left out of the page. Finished Taiwan Series games stay pickable either way.
 const TS_ZONE_OPEN = /*__TS_ZONE_OPEN__*/;
-const PAGE_NAME = {intro:"首頁", pick:"選擇賽事", result:"我的戰績", "taiwan-series":"台灣大賽", community:"社群即將上線", account:"會員", privacy:"會員條款與隱私權", admin:"社群管理"};
+const PAGE_NAME = {intro:"首頁", pick:"記錄", result:"我的球季", log:"看球明細", "taiwan-series":"台灣大賽", account:"會員", privacy:"會員條款與隱私權", admin:"社群管理"};
 function go(v){ if (location.hash !== "#" + v) location.hash = v; else render(v); }
 function render(v){
   if(IS_ADMIN_PATH)v="admin";
   if (v === "taiwan-series" && !TS_ZONE_OPEN){ v = "intro"; history.replaceState(null, "", "#intro"); }
-  if (!PAGE_NAME[v] || (!MEMBERS.on && (v === "account" || v === "privacy"))) v = "intro";
+  const logId = /^log\/(.+)$/.exec(v)?.[1];      // #log/2026-A-001 opens that game
+  if (logId) v = "log";
+  if (!PAGE_NAME[v] || (v === "log" && !LOGBOOK.on) || (!MEMBERS.on && (v === "account" || v === "privacy"))) v = "intro";
   if (v !== "account") MEMBERS.leave();
-  if (v === "result" && picks.size === 0) v = "pick";
-  ["intro", "pick", "result", "taiwan-series", "community", "account", "privacy", "admin"].forEach(k => { const el = document.getElementById("view-" + k); if (el) el.hidden = k !== v; });
-  const navView = v === "pick" || v === "result" ? "season" : v === "privacy" ? "account" : v;
+  ["intro", "pick", "result", "log", "taiwan-series", "account", "privacy", "admin"].forEach(k => { const el = document.getElementById("view-" + k); if (el) el.hidden = k !== v; });
+  const navView = v === "pick" || v === "log" ? "record" : v === "result" ? "season" : v === "privacy" ? "account" : v;
   document.querySelectorAll("[data-nav]").forEach(a => {
     if (a.dataset.nav === navView) a.setAttribute("aria-current", "page");
     else a.removeAttribute("aria-current");
@@ -4731,19 +4740,19 @@ function render(v){
   applySeasonText();
   if(v!=="admin")trackView(v, PAGE_NAME[v]);
   if (v === "intro") renderIntro();
-  else if (v === "pick") renderPick();
+  else if (v === "pick"){ renderPick(); LOGBOOK.paintTabs(); LOGBOOK.paintToday(); }
   else if (v === "result"){ renderResult(); MEMBERS.paintNudge(); }
+  else if (v === "log"){ LOGBOOK.render(); if (logId && LOGBOOK.open(logId, "link")) LOGBOOK.render(); }
   else if (v === "account") MEMBERS.open();
   else if (v === "privacy") MEMBERS.renderPrivacy();
   /*TS_ZONE_BEGIN*/
   else if (v === "taiwan-series"){ tsLoadPoll();tsLoadSeriesPoll();initTurnstile("prediction");initTurnstile("series");tsQueueLive("prediction",0);tsQueueLive("series",0); }
   /*TS_ZONE_END*/
-  else if (v === "community") initCommunity();
   else if (v === "admin"){document.title="社群管理｜CPBL 進場戰績";loadAdmin();}
   window.scrollTo({top:0});
 }
 addEventListener("hashchange", () => render(IS_ADMIN_PATH?"admin":location.hash.slice(1)));
-if(!IS_ADMIN_PATH)MEMBERS.init();
+if(!IS_ADMIN_PATH){LOGBOOK.init();MEMBERS.init();}
 render(IS_ADMIN_PATH?"admin":location.hash.slice(1) || "intro");
 loadSeasonPhoto();
 </script>

@@ -54,3 +54,8 @@
     .mb-nudge{flex-direction:column;align-items:stretch}
     .mb-nudge .btn-ghost{justify-content:center}
   }
+  .mb-row>.mb-btn{flex:none;white-space:nowrap}
+  .mb-copy{margin-top:16px}
+  .mb-copy>div{display:flex;gap:8px}
+  .mb-copy input{min-width:0}
+  .mb-copy .mb-btn{flex:none}

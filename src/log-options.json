@@ -1,0 +1,28 @@
+{
+  "areas": [
+    {"id": "home", "label": "本壘後方"},
+    {"id": "first", "label": "一壘側"},
+    {"id": "third", "label": "三壘側"},
+    {"id": "cheer", "label": "應援熱區"},
+    {"id": "out", "label": "外野"},
+    {"id": "box", "label": "包廂／特色席"}
+  ],
+  "food": ["啤酒", "飲料", "炸雞", "熱狗堡", "香腸", "便當", "薯條", "滷味", "爆米花", "冰品"],
+  "goods": ["球衣", "球帽", "毛巾", "應援棒", "扇子", "娃娃", "吊飾", "球員卡", "簽名球", "貼紙"],
+  "moments": [
+    {"id": "homer", "label": "看到全壘打"},
+    {"id": "walkoff", "label": "再見安打"},
+    {"id": "extra", "label": "打到延長賽"},
+    {"id": "foul", "label": "接到界外球"},
+    {"id": "screen", "label": "上大螢幕"},
+    {"id": "player", "label": "遇到球員"},
+    {"id": "sign", "label": "拿到簽名"},
+    {"id": "prize", "label": "抽中獎品"},
+    {"id": "firework", "label": "看到煙火"},
+    {"id": "first", "label": "第一次進場"},
+    {"id": "friend", "label": "認識新球友"},
+    {"id": "voice", "label": "喊到沒聲音"},
+    {"id": "rain", "label": "下雨沒走"},
+    {"id": "late", "label": "遲到錯過開局"}
+  ]
+}
